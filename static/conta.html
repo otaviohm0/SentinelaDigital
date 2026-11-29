@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Minha Conta — Sentinela Digital</title>
+  <meta name="description" content="Identifique seu perfil para acompanhar o histórico das suas análises de mensagens e links suspeitos.">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- NAVBAR PADRÃO -->
+  <header class="navbar" id="navbar">
+    <div class="wrap navbar__inner">
+      <a class="brand" href="index.html" aria-label="Sentinela Digital, página inicial">
+        <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Sentinela Digital</span>
+      </a>
+
+      <nav class="navbar__links" id="nav-menu" aria-label="Principal">
+        <a class="navbar__link" href="analisar.html">Analisar</a>
+        <a class="navbar__link" href="alertas.html">Alertas</a>
+        <a class="navbar__link" href="denunciar.html">Denunciar</a>
+        <a class="navbar__link" href="educativo.html">Educativo</a>
+        <a class="navbar__link navbar__mobile-only is-active" href="conta.html" aria-current="page">Minha Conta</a>
+        <a class="btn btn--primary btn--sm navbar__mobile-cta" href="analisar.html">Analisar mensagem</a>
+      </nav>
+
+      <div class="navbar__cta">
+        <a class="navbar__link is-active" href="conta.html" aria-current="page">Minha Conta</a>
+        <a class="btn btn--primary btn--sm" href="analisar.html">Analisar mensagem</a>
+      </div>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- CABEÇALHO -->
+    <section class="page-head" aria-labelledby="account-page-title">
+      <div class="wrap">
+        <div class="page-head__inner">
+          <h1 id="account-page-title">Minha Conta</h1>
+          <p class="page-head__lead">
+            Identifique seu nome e e-mail para guardar e consultar o histórico das mensagens que você analisou neste navegador.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <section class="account-section" id="account-app" aria-label="Perfil e histórico de análises">
+      <div class="wrap account-wrap">
+
+        <!-- 1. BLOCO SUPERIOR: CADASTRO RÁPIDO OU PERFIL ATIVO -->
+        <div class="account-block" aria-labelledby="profile-heading">
+          <!-- Formulário de cadastro rápido -->
+          <form class="analyzer-card" id="profile-form" novalidate>
+            <div class="profile-form__head">
+              <h2 id="profile-heading">Identificação rápida</h2>
+              <p>Sem senha por enquanto: informe apenas seu nome e e-mail para vincular suas análises.</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field__label" for="nome">Nome</label>
+                <input
+                  class="field__control"
+                  id="nome"
+                  name="nome"
+                  type="text"
+                  minlength="2"
+                  maxlength="100"
+                  autocomplete="name"
+                  placeholder="Ex.: Mariana Souza"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="email">E-mail</label>
+                <input
+                  class="field__control"
+                  id="email"
+                  name="email"
+                  type="email"
+                  minlength="5"
+                  maxlength="150"
+                  autocomplete="email"
+                  inputmode="email"
+                  placeholder="mariana@exemplo.com"
+                  required
+                >
+              </div>
+            </div>
+
+            <!-- Alerta de erro (inclui variante para e-mail já cadastrado) -->
+            <div class="status-banner status-banner--error" id="profile-error" role="alert" hidden>
+              <span class="status-banner__icon" aria-hidden="true">!</span>
+              <div class="status-banner__body">
+                <h3 id="profile-error-title">Não foi possível salvar</h3>
+                <p id="profile-error-desc"></p>
+              </div>
+            </div>
+
+            <div class="analyzer-actions">
+              <button class="btn btn--primary" type="submit">Criar perfil</button>
+              <button class="btn btn--secondary" id="login-email-btn" type="button">
+                Já tenho conta (entrar com e-mail)
+              </button>
+            </div>
+          </form>
+
+          <!-- Cartão de perfil ativo -->
+          <div class="profile-card" id="profile-card" hidden>
+            <div class="profile-card__info">
+              <div class="profile-avatar" id="profile-avatar" aria-hidden="true">SD</div>
+              <div class="profile-meta">
+                <h2 id="profile-name">—</h2>
+                <p class="profile-email" id="profile-email">—</p>
+                <span class="profile-id mono" id="profile-id">ID: —</span>
+              </div>
+            </div>
+
+            <button class="btn btn--secondary btn--sm" id="logout-btn" type="button">Trocar / Sair</button>
+          </div>
+        </div>
+
+        <!-- 2. BLOCO PRINCIPAL: HISTÓRICO DAS MINHAS ANÁLISES -->
+        <section class="history-block" aria-labelledby="history-heading">
+          <div class="history-head">
+            <div>
+              <h2 id="history-heading">Histórico das minhas análises</h2>
+              <p class="history-head__sub" id="history-count">Entre ou cadastre seu e-mail para ver seu histórico</p>
+            </div>
+          </div>
+
+          <!-- Lista limpa expansível -->
+          <div class="history-list" id="history-list"></div>
+
+          <!-- Estado vazio -->
+          <div class="empty-state" id="history-empty" hidden>
+            <h3>Você ainda não tem análises salvas</h3>
+            <p>Quando você analisar uma mensagem ou link suspeito, o resultado aparecerá aqui para consulta rápida.</p>
+            <a class="btn btn--primary btn--sm" href="analisar.html">Analisar primeira mensagem</a>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ ENXUTO -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand-group">
+          <a class="brand" href="index.html">
+            <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Sentinela Digital</span>
+          </a>
+          <span class="footer__tagline">Verificação gratuita e comunitária contra golpes digitais.</span>
+        </div>
+
+        <nav class="footer__nav" aria-label="Links do rodapé">
+          <a href="analisar.html">Analisar</a>
+          <a href="alertas.html">Alertas</a>
+          <a href="denunciar.html">Denunciar</a>
+          <a href="educativo.html">Educativo</a>
+          <a href="conta.html">Minha Conta</a>
+        </nav>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; <span id="year">2026</span> Sentinela Digital. Projeto independente, sem vínculo com bancos ou órgãos públicos.</span>
+        <span>Fez um Pix para golpista? Avise seu banco na hora e peça o MED (Mecanismo Especial de Devolução).</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

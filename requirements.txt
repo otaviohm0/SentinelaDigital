@@ -1,0 +1,9 @@
+# Sentinela Digital - dependências (UTF-8, sem BOM)
+# O BOM no início deste arquivo fazia o pip falhar com "Invalid requirement".
+fastapi>=0.110,<0.120
+uvicorn[standard]>=0.22,<0.40
+sqlalchemy[asyncio]>=2.0.36,<3
+asyncmy>=0.2.11,<0.3
+pydantic>=2.10,<3
+python-dotenv>=1.0.1,<2
+google-genai>=1.0,<4

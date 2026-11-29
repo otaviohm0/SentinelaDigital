@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Denunciar golpe — Sentinela Digital</title>
+  <meta name="description" content="Registre um link, telefone, chave Pix ou mensagem suspeita para ajudar outras pessoas a evitarem o mesmo golpe.">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- NAVBAR PADRÃO -->
+  <header class="navbar" id="navbar">
+    <div class="wrap navbar__inner">
+      <a class="brand" href="index.html" aria-label="Sentinela Digital, página inicial">
+        <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Sentinela Digital</span>
+      </a>
+
+      <nav class="navbar__links" id="nav-menu" aria-label="Principal">
+        <a class="navbar__link" href="analisar.html">Analisar</a>
+        <a class="navbar__link" href="alertas.html">Alertas</a>
+        <a class="navbar__link is-active" href="denunciar.html" aria-current="page">Denunciar</a>
+        <a class="navbar__link" href="educativo.html">Educativo</a>
+        <a class="navbar__link navbar__mobile-only" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm navbar__mobile-cta" href="analisar.html">Analisar mensagem</a>
+      </nav>
+
+      <div class="navbar__cta">
+        <a class="navbar__link" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm" href="analisar.html">Analisar mensagem</a>
+      </div>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- CABEÇALHO DA PÁGINA -->
+    <section class="page-head" aria-labelledby="report-page-title">
+      <div class="wrap">
+        <div class="page-head__inner">
+          <h1 id="report-page-title">Registrar denúncia de golpe</h1>
+          <p class="page-head__lead">
+            Compartilhe o número, link ou chave Pix usada na tentativa de fraude. Cada relato ajuda a alertar outras pessoas antes que façam uma transferência.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORMULÁRIO FOCADO + ORIENTAÇÃO LATERAL -->
+    <section class="report-section" aria-label="Formulário de denúncia">
+      <div class="wrap report-layout">
+
+        <div class="report-main">
+          <!-- Banner de confirmação ou aviso de duplicidade -->
+          <div class="status-banner status-banner--success" id="report-status" role="status" aria-live="polite" hidden>
+            <span class="status-banner__icon" id="report-status-icon" aria-hidden="true">✓</span>
+            <div class="status-banner__body">
+              <h2 id="report-status-title">Denúncia registrada com sucesso</h2>
+              <p id="report-status-desc">Obrigado por colaborar. O relato passará por moderação antes de entrar no feed público de alertas.</p>
+            </div>
+          </div>
+
+          <form class="analyzer-card" id="report-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="scam_type">Tipo de golpe</label>
+              <select class="field__control field__select" id="scam_type" name="scam_type" required>
+                <option value="">Selecione como a abordagem aconteceu</option>
+                <option value="phishing">Phishing (site ou e-mail falso)</option>
+                <option value="sms">SMS</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="telefone">Ligação telefônica</option>
+                <option value="falso_boleto">Falso boleto</option>
+                <option value="golpe_pix">Golpes de PIX</option>
+                <option value="falso_emprego">Falso emprego</option>
+                <option value="falso_premio">Falso prêmio</option>
+                <option value="outro">Outros</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="target_value">Link, telefone ou chave Pix denunciada</label>
+              <input
+                class="field__control field__control--mono"
+                id="target_value"
+                name="target_value"
+                type="text"
+                minlength="3"
+                maxlength="500"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Ex.: https://site-falso.top ou +55 11 99999-0000"
+                required
+              >
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field__label" for="category">
+                  Empresa imitada ou subcategoria <span class="field__optional">(opcional)</span>
+                </label>
+                <input
+                  class="field__control"
+                  id="category"
+                  name="category"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Ex.: Correios, Banco, Loja online"
+                >
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="state">
+                  Estado (UF) <span class="field__optional">(opcional)</span>
+                </label>
+                <select class="field__control field__select" id="state" name="state">
+                  <option value="">Não informar</option>
+                  <option value="AC">AC — Acre</option>
+                  <option value="AL">AL — Alagoas</option>
+                  <option value="AP">AP — Amapá</option>
+                  <option value="AM">AM — Amazonas</option>
+                  <option value="BA">BA — Bahia</option>
+                  <option value="CE">CE — Ceará</option>
+                  <option value="DF">DF — Distrito Federal</option>
+                  <option value="ES">ES — Espírito Santo</option>
+                  <option value="GO">GO — Goiás</option>
+                  <option value="MA">MA — Maranhão</option>
+                  <option value="MT">MT — Mato Grosso</option>
+                  <option value="MS">MS — Mato Grosso do Sul</option>
+                  <option value="MG">MG — Minas Gerais</option>
+                  <option value="PA">PA — Pará</option>
+                  <option value="PB">PB — Paraíba</option>
+                  <option value="PR">PR — Paraná</option>
+                  <option value="PE">PE — Pernambuco</option>
+                  <option value="PI">PI — Piauí</option>
+                  <option value="RJ">RJ — Rio de Janeiro</option>
+                  <option value="RN">RN — Rio Grande do Norte</option>
+                  <option value="RS">RS — Rio Grande do Sul</option>
+                  <option value="RO">RO — Rondônia</option>
+                  <option value="RR">RR — Roraima</option>
+                  <option value="SC">SC — Santa Catarina</option>
+                  <option value="SP">SP — São Paulo</option>
+                  <option value="SE">SE — Sergipe</option>
+                  <option value="TO">TO — Tocantins</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field__label-row">
+                <label class="field__label" for="description">Relato do ocorrido</label>
+                <span class="field__counter" id="report-char-counter" aria-live="polite">0 / 2000</span>
+              </div>
+              <textarea
+                class="field__control field__textarea"
+                id="description"
+                name="description"
+                rows="5"
+                minlength="10"
+                maxlength="2000"
+                placeholder="Conte brevemente como o contato começou, o que pediram e qual foi a abordagem usada (mínimo 10 caracteres)."
+                required
+              ></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="evidence_name">
+                Nome do arquivo de evidência <span class="field__optional">(opcional)</span>
+              </label>
+              <input
+                class="field__control field__control--mono"
+                id="evidence_name"
+                name="evidence_name"
+                type="text"
+                maxlength="255"
+                placeholder="Ex.: print-conversa-whatsapp.png"
+              >
+            </div>
+
+            <label class="checkbox-field" for="anonymous">
+              <input type="checkbox" id="anonymous" name="anonymous" checked>
+              <span>Enviar denúncia de forma anônima</span>
+            </label>
+
+            <p class="field__error" id="report-error" role="alert" hidden></p>
+
+            <div class="analyzer-actions">
+              <button class="btn btn--primary" id="report-submit" type="submit">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span class="btn-label">Enviar denúncia</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ORIENTAÇÃO LATERAL SOBRE PRIVACIDADE -->
+        <aside class="report-aside" aria-label="Orientações de segurança">
+          <div class="guidance-card">
+            <h2>Antes de enviar</h2>
+            <p class="guidance-card__intro">
+              Proteja seus dados pessoais. O relato serve apenas para registrar o golpe e alertar a comunidade.
+            </p>
+            <ul class="guidance-list">
+              <li>Nunca envie senhas, códigos recebidos por SMS ou números de cartão de crédito.</li>
+              <li>Não inclua seu CPF completo, endereço residencial ou dados da sua conta bancária no relato.</li>
+              <li>Se você já fez um Pix ou pagamento, fale imediatamente com o seu banco e solicite o <strong>MED (Mecanismo Especial de Devolução)</strong>.</li>
+            </ul>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ ENXUTO -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand-group">
+          <a class="brand" href="index.html">
+            <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Sentinela Digital</span>
+          </a>
+          <span class="footer__tagline">Verificação gratuita e comunitária contra golpes digitais.</span>
+        </div>
+
+        <nav class="footer__nav" aria-label="Links do rodapé">
+          <a href="analisar.html">Analisar</a>
+          <a href="alertas.html">Alertas</a>
+          <a href="denunciar.html">Denunciar</a>
+          <a href="educativo.html">Educativo</a>
+          <a href="conta.html">Minha Conta</a>
+        </nav>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; <span id="year">2026</span> Sentinela Digital. Projeto independente, sem vínculo com bancos ou órgãos públicos.</span>
+        <span>Fez um Pix para golpista? Avise seu banco na hora e peça o MED (Mecanismo Especial de Devolução).</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

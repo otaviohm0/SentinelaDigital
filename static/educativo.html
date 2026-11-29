@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Guia de prevenção a golpes — Sentinela Digital</title>
+  <meta name="description" content="Guias práticos para reconhecer golpes de WhatsApp, SMS, Pix, boleto, falsa central de banco e falso emprego, e o que fazer se você já caiu.">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- NAVBAR PADRÃO -->
+  <header class="navbar" id="navbar">
+    <div class="wrap navbar__inner">
+      <a class="brand" href="index.html" aria-label="Sentinela Digital, página inicial">
+        <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Sentinela Digital</span>
+      </a>
+
+      <nav class="navbar__links" id="nav-menu" aria-label="Principal">
+        <a class="navbar__link" href="analisar.html">Analisar</a>
+        <a class="navbar__link" href="alertas.html">Alertas</a>
+        <a class="navbar__link" href="denunciar.html">Denunciar</a>
+        <a class="navbar__link is-active" href="educativo.html" aria-current="page">Educativo</a>
+        <a class="navbar__link navbar__mobile-only" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm navbar__mobile-cta" href="analisar.html">Analisar mensagem</a>
+      </nav>
+
+      <div class="navbar__cta">
+        <a class="navbar__link" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm" href="analisar.html">Analisar mensagem</a>
+      </div>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- CABEÇALHO -->
+    <section class="page-head" aria-labelledby="edu-page-title">
+      <div class="wrap">
+        <div class="page-head__inner">
+          <h1 id="edu-page-title">Guia prático contra golpes digitais</h1>
+          <p class="page-head__lead">
+            Como os golpes mais comuns funcionam, os sinais que entregam cada um e o que fazer se você já clicou ou pagou.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUSCA, FILTROS E GUIAS -->
+    <section class="edu-section" id="edu-app" aria-label="Guias de prevenção">
+      <div class="wrap edu-wrap">
+
+        <div class="edu-toolbar">
+          <div class="search-field">
+            <label class="sr-only" for="edu-search">Buscar nos guias</label>
+            <svg class="search-field__icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="7" cy="7" r="5"/>
+              <path d="M11 11l3.5 3.5" stroke-linecap="round"/>
+            </svg>
+            <input
+              class="field__control search-field__input"
+              id="edu-search"
+              type="search"
+              autocomplete="off"
+              placeholder="Buscar por palavra-chave: Pix, boleto, Correios, senha..."
+            >
+          </div>
+
+          <div class="filter-bar edu-chips" role="group" aria-label="Filtrar guias por canal">
+            <button class="filter-btn is-active" type="button" data-channel="todos">Todos</button>
+            <button class="filter-btn" type="button" data-channel="whatsapp">WhatsApp</button>
+            <button class="filter-btn" type="button" data-channel="sms">SMS</button>
+            <button class="filter-btn" type="button" data-channel="pix-boleto">Pix e Boleto</button>
+            <button class="filter-btn" type="button" data-channel="links-bancos">Links e Bancos</button>
+            <button class="filter-btn" type="button" data-channel="emprego-anuncios">Emprego e Anúncios</button>
+          </div>
+        </div>
+
+        <p class="edu-count" id="edu-count" aria-live="polite">8 guias</p>
+
+        <div class="guide-list" id="guide-list">
+
+          <details class="guide" data-channel="whatsapp" data-keywords="parente filho mãe número novo celular quebrado pix urgente família">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Parente pedindo dinheiro de um número novo</span>
+                <span class="guide__lead">Alguém usa a foto de um familiar e diz que trocou de celular.</span>
+              </span>
+              <span class="channel-badge">WhatsApp</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>O golpista pega a foto de perfil de um filho, neto ou sobrinho nas redes sociais e manda mensagem de outro número dizendo que o celular quebrou ou foi roubado. Em seguida, pede um Pix para pagar uma conta "que vence hoje".</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>Número que não está na sua agenda, mas com foto conhecida.</li>
+                  <li>Desculpa para não atender ligação ("o microfone tá com defeito").</li>
+                  <li>Chave Pix em nome de outra pessoa ou de uma empresa desconhecida.</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já pagou</h3>
+                <p>Ligue para o seu banco na hora e peça a contestação pelo MED do Pix. Guarde os prints da conversa e avise o familiar verdadeiro para que ele alerte os outros contatos.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="guide" data-channel="whatsapp" data-keywords="clonagem whatsapp código verificação seis dígitos conta roubada">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Pedido do código de verificação do WhatsApp</span>
+                <span class="guide__lead">Pedem os 6 números que chegaram por SMS para "confirmar um cadastro".</span>
+              </span>
+              <span class="channel-badge">WhatsApp</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>A pessoa finge ser de uma loja, pesquisa de satisfação ou programa de prêmios e pede o código que chegou por SMS. Esse código é o que libera sua conta do WhatsApp em outro aparelho.</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>Qualquer pedido do código de 6 dígitos, por qualquer motivo.</li>
+                  <li>SMS do WhatsApp chegando sem você ter pedido.</li>
+                  <li>Insistência e pressa ("se não passar agora o cadastro expira").</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já passou o código</h3>
+                <p>Reinstale o WhatsApp e entre com seu número para derrubar o acesso do golpista. Ative a confirmação em duas etapas em Configurações › Conta e avise seus contatos para ignorarem pedidos de dinheiro.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="guide" data-channel="sms" data-keywords="correios encomenda pacote alfândega taxa rastreio sms cartão">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Encomenda retida com taxa para liberar</span>
+                <span class="guide__lead">SMS em nome dos Correios ou transportadora cobrando poucos reais.</span>
+              </span>
+              <span class="channel-badge">SMS</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>A mensagem diz que seu pacote ficou parado na fiscalização e pede uma taxa pequena, como R$ 7,43. O link leva a um site idêntico ao oficial que captura os dados completos do seu cartão.</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>Endereço diferente de <span class="mono">correios.com.br</span>, como finais <span class="mono">.top</span> ou <span class="mono">.online</span>.</li>
+                  <li>Ameaça de devolver o pacote no mesmo dia.</li>
+                  <li>Você nem estava esperando nenhuma entrega.</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já digitou o cartão</h3>
+                <p>Bloqueie o cartão pelo aplicativo do banco agora mesmo e peça um novo. Acompanhe a fatura nos próximos dias e conteste qualquer compra que você não reconheça.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="guide" data-channel="links-bancos" data-keywords="falsa central banco ligação compra não reconhecida estorno senha cartão funcionário">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Falsa central de segurança do banco</span>
+                <span class="guide__lead">Ligam sobre uma compra que você não fez e pedem para "cancelar".</span>
+              </span>
+              <span class="channel-badge">Links e Bancos</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>Você recebe um SMS ou ligação avisando de uma compra alta. Um suposto atendente pede sua senha, um código, que você instale um aplicativo ou que faça um Pix para uma "conta de segurança".</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>O atendente já sabe seu nome e CPF para parecer confiável.</li>
+                  <li>Pedido de senha, token ou instalação de aplicativo de acesso remoto.</li>
+                  <li>Qualquer pedido para transferir dinheiro para "proteger" a conta.</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já passou dados ou transferiu</h3>
+                <p>Desligue e ligue você mesmo para o número que está no verso do cartão, de outro telefone se possível. Peça o bloqueio da conta, a troca de senhas e o MED se houve Pix.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="guide" data-channel="links-bancos" data-keywords="link falso site phishing email senha login atualização cadastro">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Link falso pedindo para atualizar cadastro</span>
+                <span class="guide__lead">E-mail ou mensagem dizendo que sua conta será bloqueada.</span>
+              </span>
+              <span class="channel-badge">Links e Bancos</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>A mensagem imita um banco, operadora ou serviço de streaming e manda você "atualizar seus dados" num link. A página é uma cópia do site verdadeiro feita para roubar login e senha.</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>Endereço com palavras soltas, como <span class="mono">seguranca-app.central-cliente.click</span>.</li>
+                  <li>Ameaça de bloqueio em poucas horas.</li>
+                  <li>Cadeado HTTPS presente: isso não prova que o site é oficial.</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já digitou a senha</h3>
+                <p>Troque a senha no site ou app oficial imediatamente, ative a verificação em duas etapas e confira se há acessos ou movimentações estranhas na conta.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="guide" data-channel="pix-boleto" data-keywords="boleto adulterado código de barras segunda via email pdf beneficiário">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Boleto com código de barras trocado</span>
+                <span class="guide__lead">A segunda via parece certa, mas o dinheiro vai para outra conta.</span>
+              </span>
+              <span class="channel-badge">Pix e Boleto</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>O golpista envia um PDF por e-mail ou WhatsApp com o logotipo, o valor e o vencimento corretos. Só a linha digitável é alterada para cair na conta dele.</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>Nome do recebedor no app do banco diferente da empresa que cobra.</li>
+                  <li>Boleto enviado por um canal que a empresa não costuma usar.</li>
+                  <li>Pedido para pagar "com urgência" ou com desconto incomum.</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já pagou</h3>
+                <p>Fale com o seu banco o quanto antes e informe a fraude. Avise a empresa credora, que pode ajudar a rastrear o boleto, e registre um boletim de ocorrência.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="guide" data-channel="emprego-anuncios" data-keywords="emprego vaga renda extra trabalho remoto curtir avaliar tarefa depósito">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Renda extra curtindo posts ou avaliando produtos</span>
+                <span class="guide__lead">Pagam pouco no começo e depois pedem depósitos maiores.</span>
+              </span>
+              <span class="channel-badge">Emprego e Anúncios</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>Você é chamado para tarefas simples e recebe R$ 10 ou R$ 20 para ganhar confiança. Depois, para "liberar comissões maiores", pedem que você deposite dinheiro primeiro.</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>Contato sem você ter se candidatado a nenhuma vaga.</li>
+                  <li>Ganho alto para um trabalho muito simples.</li>
+                  <li>Qualquer pedido de depósito para receber salário ou saque.</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já depositou</h3>
+                <p>Pare de transferir na hora, mesmo que prometam devolver tudo. Peça o MED ao seu banco, guarde os comprovantes e as conversas e faça um boletim de ocorrência.</p>
+              </div>
+            </div>
+          </details>
+
+          <details class="guide" data-channel="emprego-anuncios" data-keywords="loja falsa anúncio rede social promoção desconto pix site clonado instagram">
+            <summary class="guide__summary">
+              <span class="guide__title-group">
+                <span class="guide__title">Loja falsa em anúncio de rede social</span>
+                <span class="guide__lead">Produto famoso pela metade do preço, só no Pix.</span>
+              </span>
+              <span class="channel-badge">Emprego e Anúncios</span>
+              <span class="guide__chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="guide__body">
+              <div class="guide__block">
+                <h3>Como funciona</h3>
+                <p>Um anúncio patrocinado leva a um site que copia uma grande loja. O desconto é exagerado, o pagamento é só por Pix e o produto nunca chega. O site some depois de alguns dias.</p>
+              </div>
+              <div class="guide__block">
+                <h3>Sinais de alerta</h3>
+                <ul>
+                  <li>Preço muito abaixo do que se vê em outras lojas.</li>
+                  <li>Site criado há pouco tempo e sem CNPJ ou endereço verificável.</li>
+                  <li>Chave Pix em nome de pessoa física.</li>
+                </ul>
+              </div>
+              <div class="guide__block guide__block--action">
+                <h3>Se você já pagou</h3>
+                <p>Peça o MED ao seu banco o quanto antes, denuncie o anúncio na própria rede social e registre a reclamação com os prints da página e o comprovante do Pix.</p>
+              </div>
+            </div>
+          </details>
+
+        </div>
+
+        <!-- Estado vazio da busca -->
+        <div class="empty-state" id="edu-empty" hidden>
+          <h2>Nenhum guia encontrado</h2>
+          <p>Tente outra palavra, como "Pix", "senha" ou "boleto", ou limpe os filtros.</p>
+          <button class="btn btn--secondary btn--sm" id="edu-reset" type="button">Limpar busca e filtros</button>
+        </div>
+
+        <!-- BLOCO FINAL: 3 PASSOS IMEDIATOS -->
+        <section class="emergency-block" aria-labelledby="emergency-title">
+          <h2 id="emergency-title">Caiu em um golpe? 3 passos imediatos</h2>
+          <ol class="emergency-steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <h3>Ligue para o seu banco agora</h3>
+                <p>Use o número do verso do cartão ou o chat do app. Se foi Pix, peça a abertura do MED (Mecanismo Especial de Devolução). Quanto antes, maior a chance de recuperar o dinheiro.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <h3>Registre um boletim de ocorrência</h3>
+                <p>Na maioria dos estados dá para fazer pela delegacia online. Junte os prints da conversa, o link, o número e o comprovante de pagamento.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <h3>Troque suas senhas</h3>
+                <p>Comece pelo banco, e-mail e WhatsApp. Ative a verificação em duas etapas onde puder e avise seus contatos se alguma conta foi invadida.</p>
+              </div>
+            </li>
+          </ol>
+          <a class="link-secondary" href="denunciar.html">Depois, denuncie o golpe para alertar outras pessoas →</a>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ ENXUTO -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand-group">
+          <a class="brand" href="index.html">
+            <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Sentinela Digital</span>
+          </a>
+          <span class="footer__tagline">Verificação gratuita e comunitária contra golpes digitais.</span>
+        </div>
+
+        <nav class="footer__nav" aria-label="Links do rodapé">
+          <a href="analisar.html">Analisar</a>
+          <a href="alertas.html">Alertas</a>
+          <a href="denunciar.html">Denunciar</a>
+          <a href="educativo.html">Educativo</a>
+          <a href="conta.html">Minha Conta</a>
+        </nav>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; <span id="year">2026</span> Sentinela Digital. Projeto independente, sem vínculo com bancos ou órgãos públicos.</span>
+        <span>Fez um Pix para golpista? Avise seu banco na hora e peça o MED (Mecanismo Especial de Devolução).</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

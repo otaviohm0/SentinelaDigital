@@ -1,0 +1,364 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sentinela Digital — Confira links, mensagens e cobranças suspeitas</title>
+  <meta name="description" content="Recebeu um link estranho, SMS de taxa ou pedido de Pix? Veja quais sinais de golpe aparecem antes de clicar ou pagar.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sentinela Digital — Verificador de golpes digitais">
+  <meta property="og:description" content="Confira links, números de telefone, chaves Pix e mensagens suspeitas antes de cair em golpes.">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- NAVBAR LIMPA -->
+  <header class="navbar" id="navbar">
+    <div class="wrap navbar__inner">
+      <a class="brand" href="index.html" aria-label="Sentinela Digital, página inicial">
+        <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Sentinela Digital</span>
+      </a>
+
+      <nav class="navbar__links" id="nav-menu" aria-label="Principal">
+        <a class="navbar__link" href="analisar.html">Analisar</a>
+        <a class="navbar__link" href="alertas.html">Alertas</a>
+        <a class="navbar__link" href="denunciar.html">Denunciar</a>
+        <a class="navbar__link" href="educativo.html">Educativo</a>
+        <a class="navbar__link navbar__mobile-only" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm navbar__mobile-cta" href="analisar.html">Analisar mensagem</a>
+      </nav>
+
+      <div class="navbar__cta">
+        <a class="navbar__link" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm" href="analisar.html">Analisar mensagem</a>
+      </div>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- HERO + INSPETOR INTERATIVO -->
+    <section class="hero" id="topo" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="hero__intro">
+          <h1 id="hero-title">Recebeu um link ou cobrança estranha? Confira antes de cair.</h1>
+          <p class="hero__lead">
+            Cole um site, telefone, chave Pix ou o texto da mensagem e veja na hora se há sinais de golpe, explicados em português claro.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="analisar.html">Analisar uma mensagem</a>
+            <a class="link-secondary" href="denunciar.html">Caiu ou tentaram te enganar? Denunciar golpe →</a>
+          </div>
+        </div>
+
+        <!-- Inspetor Interativo -->
+        <div class="inspector" id="inspetor" data-highlighting="false" role="region" aria-label="Exemplos interativos de análise">
+          <div class="inspector__top">
+            <div class="case-tabs" role="tablist" aria-label="Exemplos de mensagens suspeitas">
+              <button class="case-tab" role="tab" type="button" id="tab-correios" aria-selected="true" aria-controls="inspector-panel" data-case="correios">
+                SMS dos Correios
+              </button>
+              <button class="case-tab" role="tab" type="button" id="tab-pix" aria-selected="false" aria-controls="inspector-panel" data-case="pix">
+                WhatsApp e Pix
+              </button>
+              <button class="case-tab" role="tab" type="button" id="tab-banco" aria-selected="false" aria-controls="inspector-panel" data-case="banco">
+                Falsa central de banco
+              </button>
+            </div>
+            <span class="inspector__hint">Passe o mouse ou toque nos trechos marcados</span>
+          </div>
+
+          <div class="inspector__grid" id="inspector-panel" role="tabpanel" aria-labelledby="tab-correios">
+            <!-- Coluna esquerda: Mensagem simulada -->
+            <div class="message-col">
+              <div class="phone-card" id="phone-card">
+                <div class="phone-card__head">
+                  <div class="sender-info">
+                    <div class="sender-avatar" id="sender-avatar" aria-hidden="true">SMS</div>
+                    <div class="sender-meta">
+                      <span class="sender-number" id="sender-number">+55 11 94012-····</span>
+                      <span class="sender-channel" id="sender-channel">Mensagem de texto · Número desconhecido</span>
+                    </div>
+                  </div>
+                  <span class="message-time" id="message-time">14:22</span>
+                </div>
+
+                <div class="phone-card__body">
+                  <div class="chat-bubble" id="ev-message">
+                    Correios: seu pacote foi barrado na alfândega. Pague a <mark class="msg-mark" data-signal="1" tabindex="0">taxa de liberação de R$ 7,43</mark> <mark class="msg-mark" data-signal="2" tabindex="0">ainda hoje para não voltar ao remetente</mark>: <mark class="msg-mark msg-mark--danger" data-signal="3" tabindex="0">correios-reentrega<wbr>.top<wbr>/rastreio</mark>
+                  </div>
+                </div>
+              </div>
+
+              <div class="extracted-box">
+                <span class="extracted-label" id="extracted-label">Link encontrado na mensagem</span>
+                <code class="extracted-value" id="extracted-value">https://correios-reentrega<wbr>.top<wbr>/rastreio</code>
+              </div>
+            </div>
+
+            <!-- Coluna direita: Resultado da análise -->
+            <div class="analysis-col">
+              <div class="analysis-head">
+                <span class="risk-pill" id="risk-pill">Risco alto</span>
+                <span class="analysis-count" id="analysis-count">3 sinais de golpe encontrados</span>
+              </div>
+
+              <ul class="alert-list" id="alert-list">
+                <li class="alert-row alert-row--warn" data-signal="1" tabindex="0">
+                  <span class="alert-dot" aria-hidden="true">!</span>
+                  <div class="alert-body">
+                    <div class="alert-top">
+                      <span class="alert-title">Taxa pequena para roubar cartão</span>
+                      <span class="alert-tag">Atenção</span>
+                    </div>
+                    <p class="alert-desc">Golpistas cobram centavos ou poucos reais só para fazer você digitar os dados do cartão de crédito.</p>
+                  </div>
+                </li>
+
+                <li class="alert-row alert-row--warn" data-signal="2" tabindex="0">
+                  <span class="alert-dot" aria-hidden="true">!</span>
+                  <div class="alert-body">
+                    <div class="alert-top">
+                      <span class="alert-title">Pressão para pagar no mesmo dia</span>
+                      <span class="alert-tag">Atenção</span>
+                    </div>
+                    <p class="alert-desc">A ameaça de devolver a encomenda serve para apressar você antes de conferir no site oficial.</p>
+                  </div>
+                </li>
+
+                <li class="alert-row alert-row--danger" data-signal="3" tabindex="0">
+                  <span class="alert-dot" aria-hidden="true">✕</span>
+                  <div class="alert-body">
+                    <div class="alert-top">
+                      <span class="alert-title">Site falso imitando os Correios</span>
+                      <span class="alert-tag">Grave</span>
+                    </div>
+                    <p class="alert-desc">Usa o nome dos Correios com final ".top". O único endereço oficial é correios.com.br.</p>
+                  </div>
+                </li>
+
+                <li class="alert-row alert-row--safe">
+                  <span class="alert-dot" aria-hidden="true">✓</span>
+                  <div class="alert-body">
+                    <div class="alert-top">
+                      <span class="alert-title">Link aberto, sem encurtador</span>
+                      <span class="alert-tag">Sem alerta</span>
+                    </div>
+                    <p class="alert-desc">O endereço não usa encurtadores como bit.ly, o que permite ver de cara que o site não é oficial.</p>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- GOLPES COMUNS -->
+    <section class="section" id="golpes" aria-labelledby="golpes-title">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <h2 id="golpes-title">Golpes que mais circulam hoje</h2>
+            <p>Filtre pelo canal onde a mensagem chegou para ver como cada abordagem funciona.</p>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filtrar golpes por canal">
+            <button class="filter-btn is-active" type="button" data-filter="todos">Todos</button>
+            <button class="filter-btn" type="button" data-filter="whatsapp">WhatsApp</button>
+            <button class="filter-btn" type="button" data-filter="sms">SMS e Ligação</button>
+            <button class="filter-btn" type="button" data-filter="pix-boleto">Boleto e Pix</button>
+            <button class="filter-btn" type="button" data-filter="anuncios">Anúncios</button>
+          </div>
+        </div>
+
+        <div class="scam-grid" id="scam-grid">
+          <article class="scam-item" data-category="whatsapp">
+            <div>
+              <div class="scam-item__head">
+                <h3>Parente pedindo Pix de número novo</h3>
+                <span class="channel-badge">WhatsApp</span>
+              </div>
+              <p class="scam-item__summary">
+                Usam a foto de um filho ou familiar dizendo que o celular quebrou e pedem dinheiro urgente para pagar uma conta.
+              </p>
+            </div>
+            <p class="scam-item__tip">
+              <strong>Como evitar:</strong> ligue por chamada normal para o número antigo da pessoa antes de transferir.
+            </p>
+          </article>
+
+          <article class="scam-item" data-category="sms">
+            <div>
+              <div class="scam-item__head">
+                <h3>Falsa central de segurança do banco</h3>
+                <span class="channel-badge">SMS e Ligação</span>
+              </div>
+              <p class="scam-item__summary">
+                Mandam alerta de uma compra cara que você não fez e ligam pedindo senha ou Pix para "estornar" o valor.
+              </p>
+            </div>
+            <p class="scam-item__tip">
+              <strong>Como evitar:</strong> desligue na hora e abra você mesmo o aplicativo do seu banco para olhar a fatura.
+            </p>
+          </article>
+
+          <article class="scam-item" data-category="sms">
+            <div>
+              <div class="scam-item__head">
+                <h3>Encomenda barrada precisando de taxa</h3>
+                <span class="channel-badge">SMS</span>
+              </div>
+              <p class="scam-item__summary">
+                SMS em nome dos Correios ou transportadora cobrando taxa de alfândega em um site recém-criado.
+              </p>
+            </div>
+            <p class="scam-item__tip">
+              <strong>Como evitar:</strong> taxas reais só aparecem entrando direto no aplicativo oficial dos Correios.
+            </p>
+          </article>
+
+          <article class="scam-item" data-category="pix-boleto">
+            <div>
+              <div class="scam-item__head">
+                <h3>Boleto com código de barras adulterado</h3>
+                <span class="channel-badge">Boleto e Pix</span>
+              </div>
+              <p class="scam-item__summary">
+                A segunda via baixada em site falso ou recebida por e-mail mostra o logotipo certo, mas manda o dinheiro para outra conta.
+              </p>
+            </div>
+            <p class="scam-item__tip">
+              <strong>Como evitar:</strong> antes de confirmar a senha, confira se o nome do recebedor no app bate com a empresa.
+            </p>
+          </article>
+
+          <article class="scam-item" data-category="whatsapp">
+            <div>
+              <div class="scam-item__head">
+                <h3>Renda extra curtindo posts ou produtos</h3>
+                <span class="channel-badge">WhatsApp</span>
+              </div>
+              <p class="scam-item__summary">
+                Pagam R$ 10 ou R$ 20 no começo para ganhar sua confiança e depois cobram depósitos maiores para liberar supostas tarefas.
+              </p>
+            </div>
+            <p class="scam-item__tip">
+              <strong>Como evitar:</strong> trabalho de verdade nunca pede que você transfira dinheiro para receber salário.
+            </p>
+          </article>
+
+          <article class="scam-item" data-category="anuncios">
+            <div>
+              <div class="scam-item__head">
+                <h3>Loja clonada em anúncio de rede social</h3>
+                <span class="channel-badge">Anúncios</span>
+              </div>
+              <p class="scam-item__summary">
+                Vídeo patrocinado imita uma varejista famosa oferecendo celulares ou eletrodomésticos pela metade do preço no Pix.
+              </p>
+            </div>
+            <p class="scam-item__tip">
+              <strong>Como evitar:</strong> saia do anúncio, digite o endereço oficial da loja no navegador e veja se a promoção existe.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section class="section" id="como-funciona" aria-labelledby="metodo-title">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="section-header__copy">
+            <h2 id="metodo-title">Como analisamos o que você cola</h2>
+            <p>Checamos de uma só vez os pontos que costumam entregar um golpe.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Endereço verdadeiro do site</h3>
+            <p>Desmontamos o link para mostrar quem realmente é dono do domínio, separando palavras colocadas só para imitar empresas conhecidas.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Pressa e ameaças no texto</h3>
+            <p>Identificamos frases feitas para assustar — como bloqueio de conta, perda de pacote ou prazos de 15 minutos.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Pedido suspeito de pagamento</h3>
+            <p>Avisamos quando a conversa pede senha, código recebido por SMS, chave Pix aleatória ou taxas pequenas para capturar cartão.</p>
+          </div>
+
+          <div class="step-card">
+            <span class="step-num">4</span>
+            <h3>Denúncias da comunidade</h3>
+            <p>Cruzamos o telefone, o site ou a chave Pix com os relatos enviados por outras pessoas que receberam a mesma mensagem.</p>
+          </div>
+        </div>
+
+        <p class="method-disclaimer">
+          Nenhuma verificação automática pega 100% dos golpes. Na dúvida, nunca clique no link recebido e procure o canal oficial da empresa.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ ENXUTO -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand-group">
+          <a class="brand" href="#topo">
+            <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Sentinela Digital</span>
+          </a>
+          <span class="footer__tagline">Verificação gratuita e comunitária contra golpes digitais.</span>
+        </div>
+
+        <nav class="footer__nav" aria-label="Links do rodapé">
+          <a href="analisar.html">Analisar mensagem</a>
+          <a href="denunciar.html">Denunciar golpe</a>
+          <a href="#golpes">Golpes comuns</a>
+          <a href="#como-funciona">Como funciona</a>
+        </nav>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; <span id="year">2026</span> Sentinela Digital. Projeto independente, sem vínculo com bancos ou órgãos públicos.</span>
+        <span>Fez um Pix para golpista? Avise seu banco na hora e peça o MED (Mecanismo Especial de Devolução).</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

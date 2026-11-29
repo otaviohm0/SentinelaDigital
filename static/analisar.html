@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Analisar mensagem — Sentinela Digital</title>
+  <meta name="description" content="Cole uma mensagem de WhatsApp, SMS, e-mail ou link suspeito para identificar sinais de golpe antes de clicar ou transferir.">
+  <meta name="theme-color" content="#0B0C0E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- NAVBAR PADRÃO -->
+  <header class="navbar" id="navbar">
+    <div class="wrap navbar__inner">
+      <a class="brand" href="index.html" aria-label="Sentinela Digital, página inicial">
+        <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Sentinela Digital</span>
+      </a>
+
+      <nav class="navbar__links" id="nav-menu" aria-label="Principal">
+        <a class="navbar__link is-active" href="analisar.html" aria-current="page">Analisar</a>
+        <a class="navbar__link" href="alertas.html">Alertas</a>
+        <a class="navbar__link" href="denunciar.html">Denunciar</a>
+        <a class="navbar__link" href="educativo.html">Educativo</a>
+        <a class="navbar__link navbar__mobile-only" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm navbar__mobile-cta" href="analisar.html">Analisar mensagem</a>
+      </nav>
+
+      <div class="navbar__cta">
+        <a class="navbar__link" href="conta.html">Minha Conta</a>
+        <a class="btn btn--primary btn--sm" href="analisar.html">Analisar mensagem</a>
+      </div>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M2.5 5h13M2.5 9h13M2.5 13h13" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- CABEÇALHO DA PÁGINA -->
+    <section class="page-head" aria-labelledby="page-title">
+      <div class="wrap">
+        <div class="page-head__inner">
+          <h1 id="page-title">Analisar mensagem ou link suspeito</h1>
+          <p class="page-head__lead">
+            Cole uma mensagem de WhatsApp, SMS, e-mail ou um endereço que recebeu. Verificamos o texto e o link em busca de sinais comuns de golpe.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FORMULÁRIO E RESULTADO -->
+    <section class="analyzer-section" aria-label="Formulário de análise">
+      <div class="wrap analyzer-wrap">
+
+        <form class="analyzer-card" id="analyze-form" novalidate>
+          <div class="examples-row">
+            <span class="examples-label">Testar exemplo:</span>
+            <div class="examples-actions">
+              <button class="example-btn" type="button" data-sample="correios">SMS dos Correios</button>
+              <button class="example-btn" type="button" data-sample="pix">Pix de número novo</button>
+              <button class="example-btn" type="button" data-sample="seguro">Aviso oficial legítimo</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field__label-row">
+              <label class="field__label" for="mensagem">Texto da mensagem</label>
+              <span class="field__counter" id="char-counter" aria-live="polite">0 / 1000</span>
+            </div>
+            <textarea
+              class="field__control field__textarea"
+              id="mensagem"
+              name="mensagem"
+              rows="5"
+              maxlength="1000"
+              placeholder="Ex.: Correios: seu pacote foi barrado na alfândega. Pague a taxa de R$ 7,43 ainda hoje para evitar devolução..."
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="link">
+              Link suspeito <span class="field__optional">(opcional)</span>
+            </label>
+            <input
+              class="field__control field__control--mono"
+              id="link"
+              name="link"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://exemplo-suspeito.top/rastreio"
+            >
+          </div>
+
+          <p class="field__error" id="form-error" role="alert" hidden></p>
+
+          <div class="analyzer-actions">
+            <button class="btn btn--primary" id="analyze-submit" type="submit">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">Analisar agora</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- ESTADO DE ERRO DA API (OCULTO POR PADRÃO) -->
+        <div class="api-error-card" id="api-error" role="alert" hidden>
+          <div class="api-error-card__head">
+            <span class="alert-dot" aria-hidden="true">!</span>
+            <div>
+              <h2>Não foi possível concluir a análise agora</h2>
+              <p>O serviço de verificação está temporariamente indisponível. Seus dados não foram enviados; tente novamente em instantes.</p>
+            </div>
+          </div>
+          <div class="api-error-card__actions">
+            <button class="btn btn--secondary btn--sm" id="retry-analyze-btn" type="button">Tentar novamente</button>
+          </div>
+        </div>
+
+        <!-- ÁREA DE RESULTADO (EXIBIDA APÓS ENVIAR) -->
+        <section class="result-card" id="analyze-result" aria-live="polite" aria-labelledby="result-title" hidden>
+          <div class="result-card__head">
+            <div class="result-card__badges">
+              <span class="risk-badge" id="result-badge" data-level="baixo">—</span>
+              <span class="result-type" id="result-type">—</span>
+            </div>
+            <div class="result-score">
+              <span class="result-score__label">Índice de risco</span>
+              <strong class="result-score__value mono" id="result-score-value">—</strong>
+            </div>
+          </div>
+
+          <div class="risk-meter" aria-hidden="true">
+            <div class="risk-meter__fill" id="risk-meter-fill" data-level="critico" style="width: 0%;"></div>
+          </div>
+
+          <div class="result-block">
+            <h2 id="result-title">O que encontramos</h2>
+            <p class="result-justificativa" id="result-justificativa"></p>
+          </div>
+
+          <div class="result-block">
+            <h3>Sinais identificados</h3>
+            <ul class="indicators-list" id="result-indicators"></ul>
+          </div>
+
+          <div class="recommendation-box" id="result-recommendation-box">
+            <span class="recommendation-box__label">O que fazer agora</span>
+            <p id="result-recomendacao"></p>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ ENXUTO -->
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand-group">
+          <a class="brand" href="index.html">
+            <svg class="brand__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.5L4 6v5.8c0 5.1 3.4 9.7 8 10.7 4.6-1 8-5.6 8-10.7V6l-8-3.5z" stroke="#18181B" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M8.8 12.2l2.2 2.2 4.4-4.5" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Sentinela Digital</span>
+          </a>
+          <span class="footer__tagline">Verificação gratuita e comunitária contra golpes digitais.</span>
+        </div>
+
+        <nav class="footer__nav" aria-label="Links do rodapé">
+          <a href="analisar.html">Analisar</a>
+          <a href="alertas.html">Alertas</a>
+          <a href="denunciar.html">Denunciar</a>
+          <a href="educativo.html">Educativo</a>
+          <a href="conta.html">Minha Conta</a>
+        </nav>
+      </div>
+
+      <div class="footer__bottom">
+        <span>&copy; <span id="year">2026</span> Sentinela Digital. Projeto independente, sem vínculo com bancos ou órgãos públicos.</span>
+        <span>Fez um Pix para golpista? Avise seu banco na hora e peça o MED (Mecanismo Especial de Devolução).</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
