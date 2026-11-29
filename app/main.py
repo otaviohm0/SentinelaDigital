@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 import os
 from pathlib import Path
+import ssl
 import time
 from typing import Optional
 
@@ -41,19 +42,61 @@ GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
 # ------------------------------------------------------------
 # Banco de dados (MySQL assíncrono) e modelos SQLAlchemy
 # ------------------------------------------------------------
+def _criar_ssl_context(db_host: str) -> Optional[ssl.SSLContext]:
+    """Cria contexto TLS para o asyncmy quando exigido pelo ambiente ou provedor."""
+    db_ssl_ca = os.getenv("DB_SSL_CA", "").strip()
+    db_ssl_env = os.getenv("DB_SSL", "").strip().lower()
+
+    if db_ssl_env in {"false", "0", "no", "off", "disable"}:
+        return None
+
+    habilitar_ssl = (
+        db_ssl_env in {"true", "1", "yes", "on", "require", "required"}
+        or bool(db_ssl_ca)
+    )
+    if not db_ssl_env and not habilitar_ssl:
+        host_limpo = db_host.strip().lower()
+        eh_remoto = host_limpo not in {"", "localhost", "127.0.0.1", "::1"}
+        habilitar_ssl = eh_remoto and (
+            "tidbcloud.com" in host_limpo or os.getenv("VERCEL") == "1"
+        )
+
+    if not habilitar_ssl:
+        return None
+
+    ctx = ssl.create_default_context(cafile=db_ssl_ca or None)
+    if not db_ssl_ca and ctx.cert_store_stats().get("x509_ca", 0) == 0:
+        try:
+            import certifi
+
+            ctx.load_verify_locations(certifi.where())
+        except ImportError:
+            pass
+    return ctx
+
+
+_db_host = os.getenv("DB_HOST", "localhost")
+_ssl_context = _criar_ssl_context(_db_host)
+_connect_args = {"ssl": _ssl_context} if _ssl_context is not None else {}
+
 # Monta a URL de conexão com escape seguro de usuário/senha para o driver asyncmy.
 DATABASE_URL = URL.create(
     drivername="mysql+asyncmy",
     username=os.getenv("DB_USER", "root") or None,
     password=os.getenv("DB_PASSWORD", "") or None,
-    host=os.getenv("DB_HOST", "localhost") or None,
+    host=_db_host or None,
     port=int(os.getenv("DB_PORT", "3306")),
     database=os.getenv("DB_NAME", "SentinelaDigital") or None,
     query={"charset": os.getenv("DB_CHARSET", "utf8mb4")},
 )
 
-# Engine assíncrono com verificação de conexão (pool_pre_ping) e reciclagem a cada 1h.
-engine = create_async_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=3600)
+# Engine assíncrono com verificação de conexão (pool_pre_ping) e reciclagem a cada 5 min.
+engine = create_async_engine(
+    DATABASE_URL,
+    connect_args=_connect_args,
+    pool_pre_ping=True,
+    pool_recycle=300,
+)
 
 # Fábrica de sessões assíncronas usadas pelas rotas.
 AsyncSessionLocal = sessionmaker(bind=engine, class_=AsyncSession, expire_on_commit=False)
