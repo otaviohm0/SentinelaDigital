@@ -1,0 +1,75 @@
+<mxfile host="app.diagrams.net" agent="SentinelaDigital-UML" version="24.7.17">
+  <diagram id="obj_sentinela" name="04 - Diagrama de Objetos">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="940" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Diagrama de Objetos — Cenário de Golpe do Pix com Link Falso (UML 2.5)" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="980" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="usuario1 : User" style="swimlane;fontStyle=5;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#ECFDF5;strokeColor=#047857;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="100" width="350" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="id = 42&#10;nome = &quot;Mariana Souza&quot;&#10;email = &quot;mariana.souza@exemplo.com&quot;&#10;created_at = &quot;2026-11-28T14:15:00&quot;" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;" vertex="1" parent="3">
+          <mxGeometry x="0" y="32" width="350" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="analise108 : Analysis" style="swimlane;fontStyle=5;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#ECFDF5;strokeColor=#047857;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="520" y="90" width="460" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="id = 108&#10;user_id = 42&#10;input_type = &quot;text_url&quot;&#10;content = &quot;Oi mãe, troquei de número! Faz um Pix urgente de R$ 1.480 no link https://pix-urgente-validacao.top/pagar&quot;&#10;score = 92&#10;risk_level = &quot;critico&quot;&#10;label = &quot;golpe&quot;&#10;flags_json = &quot;{link_original: 'https://pix-urgente-validacao.top/pagar', possui_imagem: false, indice_risco: 92, limiar_golpe: 50, modelo_usado: 'gemini/gemini-3.5-flash-lite', tipo_golpe_detectado: 'golpe_pix', duracao_ms: 842}&quot;&#10;created_at = &quot;2026-12-01T08:42:10&quot;" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;" vertex="1" parent="5">
+          <mxGeometry x="0" y="32" width="460" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="resp108 : ResponseAnalise" style="swimlane;fontStyle=5;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="520" y="460" width="460" height="318" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="id = 108&#10;user_id = 42&#10;mensagem = &quot;Oi mãe, troquei de número! Faz um Pix urgente de R$ 1.480...&quot;&#10;link = &quot;https://pix-urgente-validacao.top/pagar&quot;&#10;possui_imagem = false&#10;texto_extraido = null&#10;indice_risco = 92&#10;is_golpe = true&#10;risk_level = &quot;critico&quot;&#10;label = &quot;golpe&quot;&#10;metodo = &quot;gemini/gemini-3.5-flash-lite&quot;&#10;tipo_golpe = &quot;golpe_pix&quot;&#10;justificativa = &quot;Engenharia social com urgência de Pix e domínio .top falso.&quot;&#10;recomendacao = &quot;Não faça o Pix nem clique no link; confirme por ligação.&quot;&#10;criado_em = &quot;2026-12-01T08:42:10&quot;" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;" vertex="1" parent="7">
+          <mxGeometry x="0" y="32" width="460" height="286" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="ind1 : Indicador" style="swimlane;fontStyle=5;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="450" width="390" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="tipo = &quot;urgencia_financeira&quot;&#10;descricao = &quot;Pedido urgente de Pix se passando por familiar.&quot;&#10;peso = 45" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;" vertex="1" parent="9">
+          <mxGeometry x="0" y="32" width="390" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="ind2 : Indicador" style="swimlane;fontStyle=5;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="620" width="390" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="tipo = &quot;dominio_suspeito&quot;&#10;descricao = &quot;Domínio .top não oficial simulando validação de pagamento.&quot;&#10;peso = 47" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;" vertex="1" parent="11">
+          <mxGeometry x="0" y="32" width="390" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="denuncia17 : ScamReport" style="swimlane;fontStyle=5;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=0;fillColor=#ECFDF5;strokeColor=#047857;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1090" y="90" width="440" height="213" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="id = 17&#10;scam_type = &quot;golpe_pix&quot;&#10;target_value = &quot;https://pix-urgente-validacao.top/pagar&quot;&#10;category = &quot;WhatsApp / Pix&quot;&#10;description = &quot;Recebi pedido de Pix urgente de número desconhecido com link falso.&quot;&#10;state = &quot;SP&quot;&#10;anonymous = 1&#10;evidence_name = &quot;print-whatsapp-pix.png&quot;&#10;status = &quot;pending&quot;&#10;created_at = &quot;2026-12-01T08:45:00&quot;" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;" vertex="1" parent="13">
+          <mxGeometry x="0" y="32" width="440" height="181" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="vinculada a&#10;(user_id = 42)" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="5" target="3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="representa resposta (id = 108)" style="endArrow=none;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="7" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="compõe" style="startArrow=diamondThin;startFill=1;startSize=12;endArrow=none;html=0;strokeColor=#1E3A8A;strokeWidth=1.3;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="7" target="9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="compõe" style="startArrow=diamondThin;startFill=1;startSize=12;endArrow=none;html=0;strokeColor=#1E3A8A;strokeWidth=1.3;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="7" target="11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="mesmo alvo denunciado&#10;(target_value == link_original)" style="endArrow=none;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="13" target="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="No schema real (database.sql), scam_reports&#10;não possui FK user_id nem analysis_id para&#10;preservar anonimato (anonymous = 1).&#10;A correlação neste cenário ocorre pelo&#10;alvo denunciado (target_value)." style="shape=note;whiteSpace=wrap;html=0;backgroundOutline=1;darkOpacity=0.05;size=16;align=left;verticalAlign=top;spacing=8;spacingTop=10;fillColor=#FFFBEB;strokeColor=#D97706;fontColor=#78350F;fontFamily=Arial;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="350" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="" style="endArrow=none;dashed=1;strokeColor=#D97706;html=0;" edge="1" parent="1" source="20" target="13">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="235" y="310" />
+              <mxPoint x="1310" y="310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

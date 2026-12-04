@@ -56,9 +56,9 @@
     <section class="page-head" aria-labelledby="page-title">
       <div class="wrap">
         <div class="page-head__inner">
-          <h1 id="page-title">Analisar mensagem ou link suspeito</h1>
+          <h1 id="page-title">Analisar mensagem, link ou print suspeito</h1>
           <p class="page-head__lead">
-            Cole uma mensagem de WhatsApp, SMS, e-mail ou um endereço que recebeu. Verificamos o texto e o link em busca de sinais comuns de golpe.
+            Cole uma mensagem de WhatsApp, SMS, e-mail, um link ou envie um print de tela para identificar sinais de golpe antes de clicar ou transferir.
           </p>
         </div>
       </div>
@@ -107,6 +107,30 @@
               spellcheck="false"
               placeholder="https://exemplo-suspeito.top/rastreio"
             >
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="print-input">
+              Print de tela <span class="field__optional">(opcional · PNG, JPG ou WebP)</span>
+            </label>
+            <input
+              id="print-input"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              hidden
+            >
+            <div class="print-dropzone" id="print-dropzone" role="button" tabindex="0" aria-label="Selecionar, arrastar ou colar um print de tela">
+              <span class="print-dropzone__title">Clique, arraste uma imagem ou pressione Ctrl+V para colar um print</span>
+              <span class="print-dropzone__hint">A imagem é analisada em memória e não fica salva no banco de dados.</span>
+            </div>
+            <div class="print-preview" id="print-preview" hidden>
+              <img class="print-preview__img" id="print-preview-img" alt="Prévia do print selecionado">
+              <div class="print-preview__info">
+                <span class="print-preview__name" id="print-preview-name">print.jpg</span>
+                <span class="print-preview__meta" id="print-preview-meta">—</span>
+              </div>
+              <button class="btn btn--secondary btn--sm" id="print-remove" type="button">Remover</button>
+            </div>
           </div>
 
           <p class="field__error" id="form-error" role="alert" hidden></p>

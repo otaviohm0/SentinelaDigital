@@ -3,13 +3,20 @@
 Centraliza os schemas de entrada/saída (Pydantic) e os endpoints da API:
 - POST /analisar: analisa mensagem/link com o Gemini e salva no MySQL.
 - POST /denunciar: registra e deduplica denúncias de golpes.
-- GET /alertas/dados: monta o feed de alertas a partir do banco.
+- PATCH /denuncias/{report_id}/moderar: modera denúncias via Stored Procedure ou fallback ORM.
+- GET /alertas/dados: monta o feed de alertas (usando a view vw_alertas_publicos quando ativa).
+- GET /alertas/publicos: lista denúncias aprovadas direto da view vw_alertas_publicos.
 - POST /usuarios: cadastra um usuário.
 - POST /usuarios/entrar: localiza um usuário já cadastrado pelo e-mail.
+- GET /usuarios/resumo: lista o resumo agregado via view vw_resumo_usuarios.
 - GET /usuarios/{user_id}/analises: lista as últimas análises do usuário.
-- GET /health: retorna o status básico da API.
+- GET /usuarios/{user_id}/estatisticas: consulta Functions SQL de total e perfil de risco.
+- GET /auditoria/logs: exibe registros recentes gravados pelas triggers em audit_logs.
+- GET /health: retorna o status básico da API e do modo de banco avançado.
 """
 
+import base64
+import binascii
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta
 import os
@@ -22,7 +29,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, func, select
 from sqlalchemy.dialects.mysql import JSON, TINYINT
 from sqlalchemy.engine import URL
@@ -31,13 +38,31 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
-from app.gemini import LIMIAR_ALTO, GeminiIndisponivel, analisar_texto
+from app.db_operations import (
+    DenunciaNaoEncontradaError,
+    ValidacaoModeracaoError,
+    listar_audit_logs_bd,
+    listar_denuncias_aprovadas,
+    listar_resumo_usuarios_bd,
+    moderar_denuncia_bd,
+    obter_estatisticas_usuario_bd,
+    usar_bd_avancado,
+)
+from app.gemini import (
+    LIMIAR_ALTO,
+    MODELO_PADRAO,
+    GeminiIndisponivel,
+    analisar_conteudo,
+)
 
 # Carrega as variáveis do arquivo .env na raiz do projeto (sem sobrescrever o ambiente).
 load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
 APP_NAME = os.getenv("APP_NAME", "Sentinela Digital")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", MODELO_PADRAO)
+
+MIMES_IMAGEM_PERMITIDOS = {"image/png", "image/jpeg", "image/webp"}
+MAX_IMAGEM_BYTES = 3 * 1024 * 1024  # 3 MB decodificados (mantém payload seguro na Vercel)
 
 # ------------------------------------------------------------
 # Banco de dados (MySQL assíncrono) e modelos SQLAlchemy
@@ -183,11 +208,22 @@ ORDEM_RISCO = ["critico", "alto", "medio", "baixo", "nao_avaliado"]
 # Schemas (contratos de entrada e saída da API)
 # ------------------------------------------------------------
 class RequestAnalise(BaseModel):
-    """Corpo esperado em POST /analisar."""
+    """Corpo esperado em POST /analisar (texto, link e/ou print de tela)."""
 
-    mensagem: str = Field(..., min_length=1, max_length=1000)
+    mensagem: Optional[str] = Field(None, max_length=1000)
     link: Optional[HttpUrl] = None
+    imagem_base64: Optional[str] = Field(None, max_length=4_500_000)
+    imagem_mime: Optional[str] = Field(None, max_length=32)
     user_id: Optional[int] = None
+
+    @model_validator(mode="after")
+    def validar_entrada_minima(self):
+        self.mensagem = (self.mensagem or "").strip() or None
+        self.imagem_base64 = (self.imagem_base64 or "").strip() or None
+        self.imagem_mime = (self.imagem_mime or "").strip().lower() or None
+        if not self.mensagem and not self.link and not self.imagem_base64:
+            raise ValueError("Informe uma mensagem, um link ou envie um print de tela.")
+        return self
 
 
 class Indicador(BaseModel):
@@ -205,6 +241,8 @@ class ResponseAnalise(BaseModel):
     user_id: Optional[int] = None
     mensagem: str
     link: Optional[str] = None
+    possui_imagem: bool = False
+    texto_extraido: Optional[str] = None
     indice_risco: int
     is_golpe: bool
     risk_level: str
@@ -310,6 +348,100 @@ class AlertasFeed(BaseModel):
     gerado_em: datetime
 
 
+class AlertaPublicoViewItem(BaseModel):
+    """Item retornado pela view ``vw_alertas_publicos``."""
+
+    id: int
+    scam_type: str
+    categoria: str
+    target_value: str
+    empresa_imitada: Optional[str] = None
+    uf: Optional[str] = None
+    description: str
+    anonymous: bool
+    created_at: Optional[datetime] = None
+    ativo_7_dias: bool
+
+
+class ResponseAlertasPublicos(BaseModel):
+    """Resposta de GET /alertas/publicos."""
+
+    origem_consulta: str
+    total: int
+    alertas: list[AlertaPublicoViewItem]
+
+
+class RequestModerarDenuncia(BaseModel):
+    """Corpo esperado em PATCH /denuncias/{report_id}/moderar."""
+
+    status: str = Field(..., description="Novo status: pending, approved ou rejected")
+
+
+class ResponseModeracaoDenuncia(BaseModel):
+    """Resposta devolvida após moderar uma denúncia."""
+
+    id: int
+    scam_type: str
+    target_value: str
+    category: Optional[str] = None
+    state: Optional[str] = None
+    status: str
+    created_at: Optional[datetime] = None
+    metodo_bd: str
+
+
+class ResponseEstatisticasUsuario(BaseModel):
+    """Resposta de GET /usuarios/{user_id}/estatisticas."""
+
+    user_id: int
+    nome: str
+    email: str
+    total_analises: int
+    perfil_exposicao: str
+    origem_consulta: str
+
+
+class ResumoUsuarioViewItem(BaseModel):
+    """Item retornado pela view ``vw_resumo_usuarios``."""
+
+    user_id: int
+    nome: str
+    email: str
+    cadastrado_em: Optional[datetime] = None
+    total_analises: int
+    total_golpes_detectados: int
+    maior_score: int
+    ultima_analise_em: Optional[datetime] = None
+    total_denuncias_relacionadas: int
+
+
+class ResponseResumoUsuarios(BaseModel):
+    """Resposta de GET /usuarios/resumo."""
+
+    origem_consulta: str
+    total: int
+    usuarios: list[ResumoUsuarioViewItem]
+
+
+class AuditLogItem(BaseModel):
+    """Registro da tabela de auditoria ``audit_logs``."""
+
+    id: int
+    tabela_afetada: str
+    registro_id: int
+    acao: str
+    detalhe: str
+    criado_em: Optional[datetime] = None
+
+
+class ResponseAuditLogs(BaseModel):
+    """Resposta de GET /auditoria/logs."""
+
+    origem_consulta: str
+    total: int
+    logs: list[AuditLogItem]
+
+
 # ------------------------------------------------------------
 # App & Rotas
 # ------------------------------------------------------------
@@ -336,10 +468,59 @@ _origens_cors = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_origens_cors,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Content-Type"],
     allow_credentials=False,
 )
+
+
+def _decodificar_imagem_print(
+    imagem_base64: Optional[str],
+    imagem_mime: Optional[str],
+) -> tuple[Optional[bytes], Optional[str]]:
+    """Valida e decodifica um print enviado em base64 (ou data URL)."""
+    if not imagem_base64:
+        return None, None
+
+    bruto = imagem_base64
+    mime = imagem_mime
+    if bruto.startswith("data:") and "," in bruto:
+        cabecalho, bruto = bruto.split(",", 1)
+        if not mime and ";" in cabecalho:
+            mime = cabecalho[5:].split(";", 1)[0].strip().lower()
+
+    if mime == "image/jpg":
+        mime = "image/jpeg"
+    if mime not in MIMES_IMAGEM_PERMITIDOS:
+        raise HTTPException(
+            status_code=400,
+            detail="Formato de imagem inválido. Envie um print em PNG, JPG ou WebP.",
+        )
+
+    try:
+        dados = base64.b64decode(bruto, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(status_code=400, detail="A imagem enviada está corrompida.")
+
+    if not dados or len(dados) > MAX_IMAGEM_BYTES:
+        raise HTTPException(
+            status_code=400,
+            detail="O print excede o limite máximo de 3 MB.",
+        )
+
+    # Verifica os magic bytes reais para evitar arquivos mascarados.
+    assinatura_valida = (
+        (mime == "image/png" and dados.startswith(b"\x89PNG\r\n\x1a\n"))
+        or (mime == "image/jpeg" and dados.startswith(b"\xff\xd8\xff"))
+        or (mime == "image/webp" and len(dados) >= 12 and dados[:4] == b"RIFF" and dados[8:12] == b"WEBP")
+    )
+    if not assinatura_valida:
+        raise HTTPException(
+            status_code=400,
+            detail="O arquivo enviado não corresponde a uma imagem PNG, JPG ou WebP válida.",
+        )
+
+    return dados, mime
 
 
 @app.post("/analisar", response_model=ResponseAnalise, status_code=201)
@@ -347,7 +528,7 @@ async def analisar_mensagem(
     requisicao: RequestAnalise,
     db: AsyncSession = Depends(get_db),
 ):
-    """Analisa a mensagem (e link opcional) via Gemini e salva o resultado no banco."""
+    """Analisa texto, link e/ou print de tela via Gemini e salva o resultado no banco."""
     if requisicao.user_id is not None:
         usuario_existe = (
             await db.execute(select(User.id).where(User.id == requisicao.user_id).limit(1))
@@ -355,29 +536,50 @@ async def analisar_mensagem(
         if usuario_existe is None:
             raise HTTPException(status_code=404, detail="Usuário não encontrado.")
 
+    imagem_bytes, imagem_mime = _decodificar_imagem_print(
+        requisicao.imagem_base64,
+        requisicao.imagem_mime,
+    )
     link = str(requisicao.link) if requisicao.link else None
-    texto = f"{requisicao.mensagem} {link}".strip() if link else requisicao.mensagem
+    partes_texto = [p for p in (requisicao.mensagem, link) if p]
+    texto = " ".join(partes_texto).strip()
 
     inicio = time.monotonic()
     try:
         # Executa a chamada síncrona da API Gemini em thread separada para não travar o event loop.
-        resultado = await run_in_threadpool(analisar_texto, texto)
+        resultado = await run_in_threadpool(
+            analisar_conteudo,
+            texto,
+            imagem_bytes,
+            imagem_mime,
+        )
     except GeminiIndisponivel:
         raise HTTPException(
             status_code=503,
-            detail="Não foi possível analisar a mensagem agora. Tente novamente em instantes.",
+            detail="Não foi possível analisar o conteúdo agora. Tente novamente em instantes.",
         )
 
     duracao_ms = int((time.monotonic() - inicio) * 1000)
+    possui_imagem = imagem_bytes is not None
+    if possui_imagem:
+        input_type = "image_url" if link else ("image_text" if requisicao.mensagem else "image")
+    else:
+        input_type = "text_url" if link else "text"
+
+    texto_extraido = resultado.get("texto_extraido") or None
+    conteudo_salvo = texto or f"[Print de tela] {texto_extraido or 'Imagem analisada'}"
+
     nova_analise = Analysis(
         user_id=requisicao.user_id,
-        input_type="text_url" if link else "text",
-        content=texto,
+        input_type=input_type,
+        content=conteudo_salvo,
         score=resultado["indice_risco"],
         risk_level=resultado["nivel_risco"],
         label=resultado["label"],
         flags_json={
             "link_original": link,
+            "possui_imagem": possui_imagem,
+            "imagem_mime": imagem_mime,
             "indice_risco": resultado["indice_risco"],
             "limiar_golpe": LIMIAR_ALTO,
             "modelo_usado": resultado["metodo"],
@@ -390,14 +592,20 @@ async def analisar_mensagem(
     )
 
     db.add(nova_analise)
-    await db.commit()
-    await db.refresh(nova_analise)
+    try:
+        await db.commit()
+        await db.refresh(nova_analise)
+    except Exception:
+        await db.rollback()
+        raise
 
     return ResponseAnalise(
         id=nova_analise.id,
         user_id=nova_analise.user_id,
-        mensagem=requisicao.mensagem,
+        mensagem=requisicao.mensagem or (texto_extraido or "[Print de tela analisado]"),
         link=link,
+        possui_imagem=possui_imagem,
+        texto_extraido=texto_extraido,
         indice_risco=resultado["indice_risco"],
         is_golpe=resultado["is_golpe"],
         risk_level=resultado["nivel_risco"],
@@ -454,8 +662,12 @@ async def denunciar_golpe(
     )
 
     db.add(nova_denuncia)
-    await db.commit()
-    await db.refresh(nova_denuncia)
+    try:
+        await db.commit()
+        await db.refresh(nova_denuncia)
+    except Exception:
+        await db.rollback()
+        raise
 
     return ResponseDenuncia(
         id=nova_denuncia.id,
@@ -471,7 +683,7 @@ async def dados_alertas(db: AsyncSession = Depends(get_db)):
     agora = datetime.now()
     limite_ativo = agora - timedelta(days=7)
 
-    # Busca as 200 análises de golpe e denúncias aprovadas mais recentes, além dos totais.
+    # Busca as 200 análises de golpe e denúncias aprovadas (via vw_alertas_publicos ou ORM).
     analises = (
         await db.execute(
             select(Analysis)
@@ -480,14 +692,12 @@ async def dados_alertas(db: AsyncSession = Depends(get_db)):
             .limit(200)
         )
     ).scalars().all()
-    denuncias = (
-        await db.execute(
-            select(ScamReport)
-            .where(ScamReport.status == "approved")
-            .order_by(ScamReport.created_at.desc())
-            .limit(200)
-        )
-    ).scalars().all()
+    denuncias, _ = await listar_denuncias_aprovadas(
+        db,
+        ScamReport,
+        CATEGORIAS_DENUNCIA,
+        limite=200,
+    )
     total_analises = (await db.execute(select(func.count()).select_from(Analysis))).scalar_one()
     total_denuncias = (await db.execute(select(func.count()).select_from(ScamReport))).scalar_one()
 
@@ -516,23 +726,28 @@ async def dados_alertas(db: AsyncSession = Depends(get_db)):
 
     # Converte as denúncias da comunidade em itens do feed.
     for denuncia in denuncias:
-        categoria = CATEGORIAS_DENUNCIA.get((denuncia.scam_type or "").lower(), "Outros")
+        categoria = denuncia["categoria"] or CATEGORIAS_DENUNCIA.get(
+            (denuncia["scam_type"] or "").lower(),
+            "Outros",
+        )
+        alvo_denuncia = denuncia["target_value"] or ""
         descricao = (
-            f"Alvo denunciado: {denuncia.target_value[:80]} "
+            f"Alvo denunciado: {alvo_denuncia[:80]} "
             "(denúncia da comunidade, sem classificação automática de risco)."
-            if denuncia.target_value
+            if alvo_denuncia
             else "Denúncia registrada pela comunidade."
         )
+        criado_em = denuncia["created_at"]
         itens.append(
             AlertaItem(
-                id=denuncia.id,
+                id=denuncia["id"],
                 origem="denuncia",
                 categoria=categoria,
                 nivel_risco="nao_avaliado",
                 titulo=f"Denúncia registrada: {categoria}",
                 descricao=descricao,
-                ativo=bool(denuncia.created_at and denuncia.created_at >= limite_ativo),
-                criado_em=denuncia.created_at,
+                ativo=bool(denuncia["ativo_7_dias"]),
+                criado_em=criado_em,
             )
         )
 
@@ -570,6 +785,47 @@ async def dados_alertas(db: AsyncSession = Depends(get_db)):
     )
 
 
+@app.get("/alertas/publicos", response_model=ResponseAlertasPublicos)
+async def listar_alertas_publicos_view(
+    limite: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lista denúncias aprovadas consumindo a view ``vw_alertas_publicos`` (ou fallback ORM)."""
+    alertas, origem = await listar_denuncias_aprovadas(
+        db,
+        ScamReport,
+        CATEGORIAS_DENUNCIA,
+        limite=limite,
+    )
+    return ResponseAlertasPublicos(
+        origem_consulta=origem,
+        total=len(alertas),
+        alertas=alertas,
+    )
+
+
+@app.patch("/denuncias/{report_id}/moderar", response_model=ResponseModeracaoDenuncia)
+async def moderar_denuncia(
+    report_id: int,
+    corpo: RequestModerarDenuncia,
+    db: AsyncSession = Depends(get_db),
+):
+    """Modera o status de uma denúncia executando ``sp_moderar_denuncia`` (ou fallback ORM)."""
+    try:
+        registro, metodo_bd = await moderar_denuncia_bd(
+            db,
+            ScamReport,
+            report_id=report_id,
+            novo_status=corpo.status,
+        )
+    except DenunciaNaoEncontradaError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValidacaoModeracaoError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return ResponseModeracaoDenuncia(**registro, metodo_bd=metodo_bd)
+
+
 @app.post("/usuarios", response_model=UserResponse, status_code=201)
 async def registrar_usuario(
     usuario_in: UserCreate,
@@ -584,14 +840,17 @@ async def registrar_usuario(
     db.add(usuario)
     try:
         await db.commit()
+        await db.refresh(usuario)
     except IntegrityError:
         await db.rollback()
         raise HTTPException(
             status_code=409,
             detail="Este e-mail já está cadastrado.",
         )
+    except Exception:
+        await db.rollback()
+        raise
 
-    await db.refresh(usuario)
     return usuario
 
 
@@ -611,6 +870,25 @@ async def entrar_usuario(
             detail="Nenhuma conta encontrada com este e-mail.",
         )
     return usuario
+
+
+@app.get("/usuarios/resumo", response_model=ResponseResumoUsuarios)
+async def resumo_usuarios_view(
+    limite: int = Query(50, ge=1, le=200),
+    db: AsyncSession = Depends(get_db),
+):
+    """Retorna o resumo agregado de usuários via view ``vw_resumo_usuarios`` (ou fallback ORM)."""
+    usuarios, origem = await listar_resumo_usuarios_bd(
+        db,
+        User,
+        Analysis,
+        limite=limite,
+    )
+    return ResponseResumoUsuarios(
+        origem_consulta=origem,
+        total=len(usuarios),
+        usuarios=usuarios,
+    )
 
 
 @app.get("/usuarios/{user_id}/analises", response_model=list[AnaliseResumo])
@@ -637,15 +915,47 @@ async def listar_analises_usuario(
     return analises
 
 
+@app.get("/usuarios/{user_id}/estatisticas", response_model=ResponseEstatisticasUsuario)
+async def estatisticas_usuario(
+    user_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Retorna estatísticas e risco do usuário via Functions SQL (ou fallback ORM)."""
+    resumo = await obter_estatisticas_usuario_bd(
+        db,
+        User,
+        Analysis,
+        user_id=user_id,
+    )
+    if resumo is None:
+        raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+    return ResponseEstatisticasUsuario(**resumo)
+
+
+@app.get("/auditoria/logs", response_model=ResponseAuditLogs)
+async def listar_logs_auditoria(
+    limite: int = Query(20, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+):
+    """Lista os registros gravados pelas triggers de auditoria em ``audit_logs``."""
+    logs, origem = await listar_audit_logs_bd(db, limite=limite)
+    return ResponseAuditLogs(
+        origem_consulta=origem,
+        total=len(logs),
+        logs=logs,
+    )
+
+
 @app.get("/health")
 async def health_check():
-    """Retorna o status atual da API e se a chave do Gemini está configurada."""
+    """Retorna o status atual da API, configuração da IA e modo de banco avançado."""
     return {
         "status": "online",
         "api": APP_NAME,
         "version": "2.1.0",
         "ia_configurada": bool(os.getenv("GEMINI_API_KEY")),
         "modelo": GEMINI_MODEL,
+        "bd_avancado_ativo": usar_bd_avancado(),
     }
 
 

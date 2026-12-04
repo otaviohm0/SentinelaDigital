@@ -142,7 +142,43 @@
           </div>
         </div>
 
-        <!-- 2. BLOCO PRINCIPAL: HISTÓRICO DAS MINHAS ANÁLISES -->
+        <!-- 2. BLOCO DE ESTATÍSTICAS DO USUÁRIO -->
+        <section class="stats-block" id="account-stats" aria-labelledby="stats-heading" hidden>
+          <div class="stats-head">
+            <h2 id="stats-heading">Estatísticas da conta</h2>
+            <span class="stats-source mono" id="stats-source" hidden></span>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-card__label">Total de análises</span>
+              <strong class="stat-card__value mono" id="stat-total-analyses">—</strong>
+              <span class="stat-card__hint" id="stat-total-hint">Registradas na sua conta</span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-card__label">Perfil de exposição</span>
+              <div class="stat-card__badge-wrap">
+                <span class="risk-badge" id="stat-exposure-badge" data-level="neutro">Sem histórico</span>
+              </div>
+              <span class="stat-card__hint" id="stat-exposure-desc">Nenhuma análise vinculada ainda.</span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-card__label">Golpes detectados</span>
+              <strong class="stat-card__value mono" id="stat-scams-count">—</strong>
+              <span class="stat-card__hint" id="stat-scams-hint">Classificados como golpe</span>
+            </article>
+
+            <article class="stat-card">
+              <span class="stat-card__label">Maior risco</span>
+              <strong class="stat-card__value mono" id="stat-max-score">—</strong>
+              <span class="stat-card__hint" id="stat-max-score-hint">Sem registros</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- 3. BLOCO PRINCIPAL: HISTÓRICO DAS MINHAS ANÁLISES -->
         <section class="history-block" aria-labelledby="history-heading">
           <div class="history-head">
             <div>

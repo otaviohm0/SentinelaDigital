@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sentinela Digital — Pitch Deck 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Identidade visual oficial do Sentinela Digital: Obsidiana & Lima */
+      --bg-dark: #0B0C0E;
+      --surface-dark: #121417;
+      --surface-dark-2: #181B20;
+      --border-dark: #252A33;
+      --border-dark-strong: #343B48;
+
+      --bg-light: #F5F6F8;
+      --surface-light: #FFFFFF;
+      --surface-light-2: #ECEFF4;
+      --border-light: #DCE1EA;
+
+      --lime: #C8F542;
+      --lime-soft: rgba(200, 245, 66, 0.12);
+      --lime-border: rgba(200, 245, 66, 0.34);
+      --lime-ink: #0B0C0E;
+      --lime-dark-text: #3B5B00;
+      --lime-dark-bg: #EBF9C2;
+
+      --text-light: #F4F5F7;
+      --text-light-muted: #9CA3AF;
+      --text-dark: #111318;
+      --text-dark-muted: #4B5563;
+
+      --risk-critical: #F87171;
+      --risk-critical-solid: #EF4444;
+      --risk-high: #FB923C;
+      --risk-medium: #FACC15;
+      --risk-low: #4ADE80;
+
+      --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+      --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: #060708;
+      color: var(--text-light);
+    }
+
+    @media screen {
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        padding: 28px 20px 84px;
+      }
+
+      .slide {
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+        border-radius: 8px;
+      }
+
+      .deck-controls {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        background: rgba(18, 20, 23, 0.94);
+        border: 1px solid var(--border-dark-strong);
+        border-radius: 999px;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        font-size: 13px;
+        color: var(--text-light-muted);
+      }
+
+      .deck-controls button {
+        background: var(--surface-dark-2);
+        color: var(--text-light);
+        border: 1px solid var(--border-dark-strong);
+        border-radius: 999px;
+        padding: 6px 13px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .deck-controls button:hover {
+        border-color: var(--lime);
+        color: var(--lime);
+      }
+    }
+
+    @page {
+      size: 1280px 720px;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .deck-controls {
+        display: none !important;
+      }
+
+      .slide {
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    /* Base 16:9 */
+    .slide {
+      position: relative;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 46px 68px 34px;
+      flex-shrink: 0;
+    }
+
+    .slide--dark {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 86% 14%, rgba(200, 245, 66, 0.11), transparent 38%),
+        radial-gradient(circle at 12% 88%, rgba(74, 222, 128, 0.05), transparent 36%),
+        radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: auto, auto, 24px 24px;
+      color: var(--text-light);
+    }
+
+    .slide--light {
+      background-color: var(--bg-light);
+      background-image:
+        radial-gradient(circle at 92% 10%, rgba(200, 245, 66, 0.18), transparent 32%),
+        radial-gradient(rgba(17, 19, 24, 0.045) 1px, transparent 1px);
+      background-size: auto, 24px 24px;
+      color: var(--text-dark);
+    }
+
+    /* Cabeçalho e rodapé comuns */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .eyebrow__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+
+    .slide--dark .eyebrow { color: var(--lime); }
+    .slide--light .eyebrow { color: #365314; }
+    .slide--light .eyebrow__dot { background: #4D7C0F; }
+
+    .slide-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 44px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+
+    .slide-lead {
+      margin: 8px 0 0;
+      font-size: 18px;
+      line-height: 1.46;
+      max-width: 840px;
+    }
+
+    .slide--dark .slide-lead { color: var(--text-light-muted); }
+    .slide--light .slide-lead { color: var(--text-dark-muted); }
+
+    .accent-rule {
+      width: 84px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--lime);
+      margin: 22px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding-top: 12px;
+    }
+
+    .slide--dark .slide-footer {
+      color: #6B7280;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .slide--light .slide-footer {
+      color: #6B7280;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-num {
+      font-family: var(--font-mono);
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .slide--dark .page-num {
+      background: var(--surface-dark-2);
+      border: 1px solid var(--border-dark);
+      color: var(--lime);
+    }
+
+    .slide--light .page-num {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      color: #365314;
+    }
+
+    /* ================= SLIDE 1: CAPA & GANCHO ================= */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.86fr;
+      gap: 44px;
+      align-items: center;
+      margin: auto 0;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: var(--lime);
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.5;
+      color: #C7CDD6;
+      max-width: 600px;
+    }
+
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark-strong);
+      color: var(--text-light);
+    }
+
+    .pill__dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+
+    .intercept-card {
+      background: linear-gradient(165deg, #161A20 0%, #0E1014 100%);
+      border: 1px solid var(--border-dark-strong);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .intercept-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lime);
+      background: var(--lime-soft);
+      border: 1px solid var(--lime-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .intercept-channel {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #9CA3AF;
+    }
+
+    .sms-bubble {
+      background: #1C2028;
+      border: 1px solid #2D3442;
+      border-left: 3px solid var(--risk-critical);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .sms-bubble__sender {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9CA3AF;
+      margin-bottom: 6px;
+    }
+
+    .sms-bubble__sender span:last-child {
+      color: var(--risk-critical);
+      font-family: var(--font-mono);
+    }
+
+    .sms-bubble p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.48;
+      color: #E5E7EB;
+    }
+
+    .sms-highlight {
+      color: #FCA5A5;
+      text-decoration: underline;
+      text-decoration-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .scan-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+
+    .scan-divider::before,
+    .scan-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--lime-border), transparent);
+    }
+
+    .shield-verdict {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.36);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+
+    .shield-verdict__left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .shield-verdict__title {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .shield-verdict__sub {
+      font-size: 12.5px;
+      color: #FCA5A5;
+      margin-top: 2px;
+    }
+
+    .shield-verdict__score {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .shield-verdict__score strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 30px;
+      line-height: 1;
+      color: var(--risk-critical);
+    }
+
+    .shield-verdict__score span {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9CA3AF;
+    }
+
+    /* ================= SLIDE 2: PROBLEMA COM DADOS REAIS ================= */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.05fr;
+      gap: 36px;
+      align-items: center;
+      margin: auto 0;
+    }
+
+    .problem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .problem-card {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 16px;
+      align-items: start;
+      box-shadow: 0 6px 20px rgba(17, 19, 24, 0.04);
+    }
+
+    .problem-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--bg-dark);
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .problem-card h3 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .problem-card p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.52;
+      color: var(--text-dark-muted);
+    }
+
+    .stat-panel {
+      background: var(--surface-dark);
+      color: var(--text-light);
+      border: 1px solid var(--border-dark-strong);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 22px 46px rgba(11, 12, 14, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stat-panel__tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--lime);
+      background: var(--lime-soft);
+      border: 1px solid var(--lime-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stat-hero-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-panel__big {
+      font-family: var(--font-display);
+      font-size: 60px;
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      color: var(--lime);
+    }
+
+    .stat-hero-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ECFCCB;
+      background: rgba(200, 245, 66, 0.14);
+      border: 1px solid var(--lime-border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .stat-panel__caption {
+      font-size: 16.5px;
+      line-height: 1.38;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-top: 8px;
+    }
+
+    .stat-panel__source {
+      font-size: 12.5px;
+      color: var(--text-light-muted);
+      margin-top: 5px;
+    }
+
+    .stat-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    .stat-kpi {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+
+    .stat-kpi strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #FFFFFF;
+    }
+
+    .stat-kpi span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #D1D5DB;
+      margin-top: 6px;
+    }
+
+    .stat-kpi small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--lime);
+      margin-top: 7px;
+      font-weight: 600;
+    }
+
+    /* ================= SLIDE 3: A SOLUÇÃO (SIMPLES E HUMANA) ================= */
+    .brand-hero {
+      font-family: var(--font-display);
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--lime);
+      margin: 2px 0 6px;
+    }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin: auto 0;
+    }
+
+    .feature-card {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 18px;
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    .feature-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .feature-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--lime-soft);
+      border: 1px solid var(--lime-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--lime);
+    }
+
+    .feature-idx {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #6B7280;
+    }
+
+    .feature-card h3 {
+      margin: 4px 0 0;
+      font-family: var(--font-display);
+      font-size: 21.5px;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.54;
+      color: var(--text-light-muted);
+    }
+
+    .solution-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark-strong);
+      border-radius: 14px;
+      padding: 14px 20px;
+    }
+
+    .scale-dots {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .scale-dots__label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+
+    .scale-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .privacy-badge {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ECFCCB;
+      background: var(--lime-soft);
+      border: 1px solid var(--lime-border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* ================= SLIDE 4: O MVP NA PRÁTICA ================= */
+    .mvp-demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.08fr;
+      gap: 22px;
+      margin: auto 0 12px;
+      align-items: stretch;
+    }
+
+    .app-window {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-dark-strong);
+      border-radius: 16px;
+      padding: 17px 20px;
+      color: var(--text-light);
+      box-shadow: 0 20px 44px rgba(11, 12, 14, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-dark);
+      font-size: 11.5px;
+      color: var(--text-light-muted);
+      font-family: var(--font-mono);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .window-dots span:nth-child(1) { background: #EF4444; }
+    .window-dots span:nth-child(2) { background: #EAB308; }
+    .window-dots span:nth-child(3) { background: #22C55E; }
+
+    .mock-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light-muted);
+      margin-bottom: 4px;
+    }
+
+    .mock-input {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.44;
+      color: #E5E7EB;
+    }
+
+    .mock-input--mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--lime);
+      padding: 8px 12px;
+    }
+
+    .print-zone-mock {
+      border: 1px dashed var(--lime-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      color: #D1D5DB;
+      background: var(--surface-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .privacy-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--lime);
+      background: var(--lime-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .mock-cta {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--lime);
+      color: var(--lime-ink);
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      align-self: flex-start;
+    }
+
+    .verdict-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(239, 68, 68, 0.11);
+      border: 1px solid rgba(248, 113, 113, 0.34);
+      border-radius: 12px;
+      padding: 11px 15px;
+    }
+
+    .badge-critico {
+      display: inline-block;
+      background: var(--risk-critical-solid);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .score-ring {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .score-ring strong {
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--risk-critical);
+    }
+
+    .score-ring span {
+      font-size: 13px;
+      color: #D1D5DB;
+      font-weight: 600;
+    }
+
+    .severity-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #232730;
+      overflow: hidden;
+    }
+
+    .severity-bar__fill {
+      width: 92%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--risk-high), var(--risk-critical-solid));
+    }
+
+    .indicators-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ind-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .ind-bullet {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--risk-critical);
+      flex-shrink: 0;
+    }
+
+    .rec-box {
+      margin-top: auto;
+      background: var(--lime-soft);
+      border: 1px solid var(--lime-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.42;
+      color: #ECFCCB;
+    }
+
+    .rec-box strong { color: var(--lime); }
+
+    .mvp-ecosystem {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .eco-pill {
+      background: var(--surface-light);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 4px 14px rgba(17, 19, 24, 0.04);
+    }
+
+    .eco-pill strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      color: var(--text-dark);
+      margin-bottom: 2px;
+    }
+
+    .eco-pill span {
+      display: block;
+      font-size: 12.2px;
+      line-height: 1.35;
+      color: var(--text-dark-muted);
+    }
+
+    /* ================= SLIDE 5: ÚNICO SLIDE DE STACKS ================= */
+    .arch-strip {
+      display: grid;
+      grid-template-columns: 1fr 24px 1fr 24px 1fr 24px 1fr;
+      align-items: center;
+      gap: 8px;
+      margin: 22px 0 22px;
+    }
+
+    .arch-node {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark-strong);
+      border-radius: 16px;
+      padding: 22px 18px;
+      min-height: 164px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .arch-node__layer {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+
+    .arch-node h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .arch-node p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-light-muted);
+    }
+
+    .arch-arrow {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--lime);
+    }
+
+    .eng-highlights {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .diff-card {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark);
+      border-radius: 14px;
+      padding: 20px 24px;
+    }
+
+    .diff-card h4 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--lime);
+    }
+
+    .diff-card p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-light-muted);
+    }
+
+    /* ================= SLIDE 6: IMPACTO & ENCERRAMENTO ================= */
+    .closing-wrap {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .closing-headline {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.028em;
+      max-width: 960px;
+    }
+
+    .closing-headline em {
+      font-style: normal;
+      color: var(--lime);
+    }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin: 8px 0 24px;
+    }
+
+    .roadmap-card {
+      background: var(--surface-dark);
+      border: 1px solid var(--border-dark-strong);
+      border-radius: 16px;
+      padding: 22px 24px;
+    }
+
+    .roadmap-card__tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--lime);
+      background: var(--lime-soft);
+      border: 1px solid var(--lime-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .roadmap-card h4 {
+      margin: 0 0 6px;
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .roadmap-card p {
+      margin: 0;
+      font-size: 14.2px;
+      line-height: 1.5;
+      color: var(--text-light-muted);
+    }
+
+    .closing-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--surface-dark);
+      border: 1px solid var(--lime-border);
+      border-radius: 14px;
+      padding: 18px 24px;
+    }
+
+    .closing-sub {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-light-muted);
+      margin-bottom: 4px;
+    }
+
+    .closing-statement {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--lime);
+    }
+
+    .closing-team {
+      margin-top: 6px;
+      font-size: 13.5px;
+      color: #D1D5DB;
+    }
+
+    .closing-chip {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--lime);
+      color: var(--lime-ink);
+      padding: 10px 18px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SLIDE 1: CAPA ================= -->
+  <section class="slide slide--dark" id="slide-1">
+    <div class="eyebrow"><span class="eyebrow__dot"></span>Sentinela Digital · Pitch 2026</div>
+
+    <div class="hero-grid">
+      <div>
+        <h1 class="hero-title">
+          Já recebeu uma mensagem dizendo que <em>sua conta foi bloqueada</em> ou que <em>ganhou um prêmio</em>?
+        </h1>
+        <div class="accent-rule"></div>
+        <p class="hero-sub">
+          Um golpe leva segundos para convencer no susto. O <strong>Sentinela Digital</strong> dá uma segunda opinião imediata antes do clique ou do Pix.
+        </p>
+        <div class="hero-pills">
+          <span class="pill"><span class="pill__dot"></span>Gratuito</span>
+          <span class="pill"><span class="pill__dot"></span>Sem cadastro obrigatório</span>
+          <span class="pill"><span class="pill__dot"></span>Direto no navegador</span>
+        </div>
+      </div>
+
+      <div class="intercept-card">
+        <div class="intercept-card__top">
+          <span class="live-badge"><span class="eyebrow__dot"></span>Alerta Preventivo</span>
+          <span class="intercept-channel">EXEMPLO REAL</span>
+        </div>
+
+        <div class="sms-bubble">
+          <div class="sms-bubble__sender">
+            <span>SMS recebido · Número desconhecido</span>
+            <span>URGENTE</span>
+          </div>
+          <p>
+            "Correios: seu objeto foi retido na alfândega. Regularize a taxa de R$ 7,43 <span class="sms-highlight">ainda hoje</span> para evitar devolução."
+          </p>
+        </div>
+
+        <div class="scan-divider">Escudo Sentinela Digital</div>
+
+        <div class="shield-verdict">
+          <div class="shield-verdict__left">
+            <svg width="42" height="46" viewBox="0 0 120 132" fill="none" aria-hidden="true">
+              <path d="M60 6L12 27v35c0 31.5 20.5 58.5 48 64 27.5-5.5 48-32.5 48-64V27L60 6z" fill="#181B20" stroke="#C8F542" stroke-width="4.5"/>
+              <path d="M42 66l13 13 24-25" stroke="#C8F542" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+              <div class="shield-verdict__title">Golpe detectado</div>
+              <div class="shield-verdict__sub">Risco Crítico · Falsa taxa de entrega</div>
+            </div>
+          </div>
+          <div class="shield-verdict__score">
+            <strong>92</strong>
+            <span>de 100 pts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="slide-footer">
+      <span class="footer-brand">Sentinela Digital · Proteção contra Golpes</span>
+      <span class="page-num">01 / 06</span>
+    </footer>
+  </section>
+
+  <!-- ================= SLIDE 2: O PROBLEMA ================= -->
+  <section class="slide slide--light" id="slide-2">
+    <div>
+      <div class="eyebrow"><span class="eyebrow__dot"></span>01 — O Problema</div>
+      <h2 class="slide-title">Golpe digital já é rotina no Brasil</h2>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-list">
+        <div class="problem-card">
+          <div class="problem-num">01</div>
+          <div>
+            <h3>Mensagens feitas para enganar</h3>
+            <p>Fraudadores imitam bancos, Correios e familiares no WhatsApp ou SMS usando pressa, medo e cobranças falsas para forçar o erro.</p>
+          </div>
+        </div>
+        <div class="problem-card">
+          <div class="problem-num">02</div>
+          <div>
+            <h3>Falta ajuda na hora da dúvida</h3>
+            <p>Entre receber uma cobrança e confirmar um pagamento, o cidadão não tem onde checar rapidamente se aquele contato é real ou armadilha.</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="stat-panel">
+        <span class="stat-panel__tag">Dados Reais · Brasil</span>
+
+        <div>
+          <div class="stat-hero-row">
+            <div class="stat-panel__big">40,85 mi</div>
+            <span class="stat-hero-badge">24% da população (16+)</span>
+          </div>
+          <div class="stat-panel__caption">de brasileiros foram vítimas de golpes digitais em apenas 12 meses</div>
+          <div class="stat-panel__source">Fonte: Pesquisa Nacional Instituto DataSenado (out/2024)</div>
+        </div>
+
+        <div class="stat-kpis">
+          <div class="stat-kpi">
+            <strong>R$ 10,1 bi</strong>
+            <span>em prejuízos com fraudes eletrônicas em 2024 (+17% em 1 ano)</span>
+            <small>Fonte: Febraban</small>
+          </div>
+          <div class="stat-kpi">
+            <strong>+250 / hora</strong>
+            <span>2,26 milhões de ocorrências de estelionato (+430% desde 2018)</span>
+            <small>Fonte: Anuário FBSP</small>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="slide-footer">
+      <span class="footer-brand">Sentinela Digital · Proteção contra Golpes</span>
+      <span class="page-num">02 / 06</span>
+    </footer>
+  </section>
+
+  <!-- ================= SLIDE 3: A SOLUÇÃO ================= -->
+  <section class="slide slide--dark" id="slide-3">
+    <div>
+      <div class="eyebrow"><span class="eyebrow__dot"></span>02 — A Solução</div>
+      <h2 class="brand-hero">Sentinela Digital</h2>
+      <p class="slide-lead">
+        Uma segunda opinião clara, educativa e imediata para qualquer pessoa checar mensagens suspeitas antes de perder dinheiro.
+      </p>
+    </div>
+
+    <div class="cards-3">
+      <article class="feature-card">
+        <div class="feature-top">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+          </div>
+          <span class="feature-idx">01</span>
+        </div>
+        <h3>Envie como preferir</h3>
+        <p>Cole o texto, o link suspeito ou o print da conversa (basta enviar a imagem ou colar direto com Ctrl+V), sem instalar aplicativo.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-top">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20V10"/>
+              <path d="M18 20V4"/>
+              <path d="M6 20v-4"/>
+            </svg>
+          </div>
+          <span class="feature-idx">02</span>
+        </div>
+        <h3>Entenda o porquê</h3>
+        <p>Receba uma nota de 0 a 100 em linguagem simples, os sinais de alerta encontrados e um passo a passo do que fazer na hora — inclusive se já fez um Pix.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-top">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <span class="feature-idx">03</span>
+        </div>
+        <h3>Proteção coletiva</h3>
+        <p>Consulte alertas de golpes em circulação, denuncie fraudes para proteger outras pessoas e acompanhe seu histórico e nível de exposição.</p>
+      </article>
+    </div>
+
+    <div class="solution-strip">
+      <div class="scale-dots">
+        <span class="scale-dots__label">Leitura de risco:</span>
+        <span class="scale-item"><span class="dot" style="background: var(--risk-low);"></span>Baixo (0–24)</span>
+        <span class="scale-item"><span class="dot" style="background: var(--risk-medium);"></span>Médio (25–49)</span>
+        <span class="scale-item"><span class="dot" style="background: var(--risk-high);"></span>Alto (50–79)</span>
+        <span class="scale-item"><span class="dot" style="background: var(--risk-critical);"></span>Crítico (80–100)</span>
+      </div>
+      <span class="privacy-badge">Print descartado na hora · Nunca salvo</span>
+    </div>
+
+    <footer class="slide-footer">
+      <span class="footer-brand">Sentinela Digital · Proteção contra Golpes</span>
+      <span class="page-num">03 / 06</span>
+    </footer>
+  </section>
+
+  <!-- ================= SLIDE 4: O MVP NA PRÁTICA ================= -->
+  <section class="slide slide--light" id="slide-4">
+    <div>
+      <div class="eyebrow"><span class="eyebrow__dot"></span>03 — MVP em Ação</div>
+      <h2 class="slide-title">Simples para quem usa, completo para proteger</h2>
+    </div>
+
+    <div class="mvp-demo-grid">
+      <div class="app-window">
+        <div class="window-bar">
+          <div class="window-dots"><span></span><span></span><span></span></div>
+          <span>Você envia em segundos</span>
+        </div>
+
+        <div>
+          <div class="mock-label">Mensagem suspeita</div>
+          <div class="mock-input">
+            "Correios: seu pacote foi barrado na alfândega. Pague a taxa de R$ 7,43 ainda hoje para evitar devolução imediata."
+          </div>
+        </div>
+
+        <div>
+          <div class="mock-label">Link recebido (opcional)</div>
+          <div class="mock-input mock-input--mono">
+            https://rastreio-taxa-exemplo.top/pagar
+          </div>
+        </div>
+
+        <div>
+          <div class="mock-label">Ou print de tela (clique, arraste ou Ctrl+V)</div>
+          <div class="print-zone-mock">
+            <span>Leitura direta da imagem sem obrigar digitação</span>
+            <span class="privacy-pill">Não salva a foto</span>
+          </div>
+        </div>
+
+        <div class="mock-cta">Analisar agora &rarr;</div>
+      </div>
+
+      <div class="app-window">
+        <div class="window-bar">
+          <div class="window-dots"><span></span><span></span><span></span></div>
+          <span>Você recebe na hora</span>
+        </div>
+
+        <div class="verdict-head">
+          <div>
+            <span class="badge-critico">Risco Crítico · Golpe</span>
+            <div style="font-family: var(--font-display); font-size: 16.5px; font-weight: 700; color: #F4F5F7;">
+              Falsa taxa de entrega
+            </div>
+          </div>
+          <div class="score-ring">
+            <strong>92</strong>
+            <span>/ 100</span>
+          </div>
+        </div>
+
+        <div class="severity-bar" aria-hidden="true"><div class="severity-bar__fill"></div></div>
+
+        <div>
+          <div class="mock-label">Por que é suspeito</div>
+          <div class="indicators-list">
+            <div class="ind-item"><span class="ind-bullet"></span>Pressa artificial ("ainda hoje") para impedir verificação</div>
+            <div class="ind-item"><span class="ind-bullet"></span>Cobrança de taxa fora do canal oficial</div>
+            <div class="ind-item"><span class="ind-bullet"></span>Endereço falso imitando empresa conhecida</div>
+          </div>
+        </div>
+
+        <div class="rec-box">
+          <strong>O que fazer agora:</strong> Não clique no link nem pague taxas. Consulte seu rastreio apenas no aplicativo oficial.
+        </div>
+      </div>
+    </div>
+
+    <div class="mvp-ecosystem">
+      <div class="eco-pill">
+        <strong>Inspetor Interativo</strong>
+        <span>Aprenda tocando nos sinais de golpes comuns na página inicial.</span>
+      </div>
+      <div class="eco-pill">
+        <strong>Mural de Alertas</strong>
+        <span>Golpes recentes aprovados e ativos nos últimos 7 dias.</span>
+      </div>
+      <div class="eco-pill">
+        <strong>Canal de Denúncias</strong>
+        <span>Reporte golpes anonimamente sem repetir registros.</span>
+      </div>
+      <div class="eco-pill">
+        <strong>Guias &amp; Minha Conta</strong>
+        <span>Passo a passo do MED, estatísticas pessoais e histórico.</span>
+      </div>
+    </div>
+
+    <footer class="slide-footer">
+      <span class="footer-brand">Sentinela Digital · Proteção contra Golpes</span>
+      <span class="page-num">04 / 06</span>
+    </footer>
+  </section>
+
+  <!-- ================= SLIDE 5: ÚNICO SLIDE DE STACKS ================= -->
+  <section class="slide slide--dark" id="slide-5">
+    <div>
+      <div class="eyebrow"><span class="eyebrow__dot"></span>04 — Arquitetura &amp; Stack</div>
+      <h2 class="slide-title">Tecnologia enxuta, moderna e segura</h2>
+    </div>
+
+    <div class="arch-strip">
+      <div class="arch-node">
+        <span class="arch-node__layer">Frontend</span>
+        <h3>HTML5 · CSS3 · JS</h3>
+        <p>Interface leve e responsiva em 6 páginas servidas na mesma origem, com redimensionamento de prints no navegador.</p>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-node">
+        <span class="arch-node__layer">Backend</span>
+        <h3>Python + FastAPI</h3>
+        <p>API assíncrona conectando a interface ao banco e ao motor de análise com validação tipada.</p>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-node">
+        <span class="arch-node__layer">Inteligência Artificial</span>
+        <h3>Google Gemini</h3>
+        <p>Leitura multimodal de texto, links e prints de tela com resposta estruturada em JSON.</p>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-node">
+        <span class="arch-node__layer">Banco de Dados</span>
+        <h3>MySQL 8+</h3>
+        <p>Persistência relacional com Views, Stored Procedure, Functions, Triggers e log de auditoria.</p>
+      </div>
+    </div>
+
+    <div class="eng-highlights">
+      <article class="diff-card">
+        <h4>Segurança &amp; Privacidade</h4>
+        <p>Prints descartados em memória após a análise, usuário de menor privilégio, auditoria em banco e aviso honesto sem notas falsas se a IA ficar indisponível.</p>
+      </article>
+      <article class="diff-card">
+        <h4>Pronto para Uso Real</h4>
+        <p>Arquitetura modular pronta para produção, com documentação técnica completa, modelagem UML 2.5 e verificação automatizada.</p>
+      </article>
+    </div>
+
+    <footer class="slide-footer">
+      <span class="footer-brand">Sentinela Digital · Proteção contra Golpes</span>
+      <span class="page-num">05 / 06</span>
+    </footer>
+  </section>
+
+  <!-- ================= SLIDE 6: IMPACTO & ENCERRAMENTO ================= -->
+  <section class="slide slide--dark" id="slide-6">
+    <div class="eyebrow"><span class="eyebrow__dot"></span>Sentinela Digital · Impacto &amp; Futuro</div>
+
+    <div class="closing-wrap">
+      <h2 class="closing-headline">
+        Transformamos tecnologia em <em>proteção real</em> para o dia a dia do brasileiro.
+      </h2>
+      <div class="accent-rule"></div>
+
+      <div class="roadmap-grid">
+        <div class="roadmap-card">
+          <span class="roadmap-card__tag">Entregue Hoje</span>
+          <h4>MVP Funcional Completo</h4>
+          <p>Análise de texto, link e print de tela, mural comunitário de alertas, canal de denúncias, 8 guias educativos, estatísticas e histórico de conta.</p>
+        </div>
+        <div class="roadmap-card">
+          <span class="roadmap-card__tag">Próximos Passos</span>
+          <h4>Curadoria &amp; Base de Reputação</h4>
+          <p>Painel visual para moderar denúncias em lote, cruzar alvos recém-denunciados automaticamente e levar educação digital a escolas e comunidades.</p>
+        </div>
+      </div>
+
+      <div class="closing-cta-row">
+        <div>
+          <div class="closing-sub">Nosso propósito</div>
+          <div class="closing-statement">
+            Ajudar as pessoas a identificar golpes antes que eles aconteçam.
+          </div>
+          <div class="closing-team">
+            Equipe: <strong>Otávio Henrique · Matheus Bezelga · Wesli Souza · Marcos Vinicius</strong>
+          </div>
+        </div>
+        <div class="closing-chip">SENTINELA DIGITAL · 2026</div>
+      </div>
+    </div>
+
+    <footer class="slide-footer">
+      <span class="footer-brand">Sentinela Digital · Proteção contra Golpes</span>
+      <span class="page-num">06 / 06</span>
+    </footer>
+  </section>
+
+  <nav class="deck-controls" aria-label="Navegação da apresentação">
+    <button type="button" onclick="irPara(-1)">&larr; Anterior</button>
+    <span id="deck-status">Slide 1 / 6</span>
+    <button type="button" onclick="irPara(1)">Próximo &rarr;</button>
+    <button type="button" onclick="alternarTelaCheia()">Tela cheia</button>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const statusEl = document.getElementById("deck-status");
+    let indiceAtual = 0;
+
+    function atualizarStatus() {
+      if (statusEl) {
+        statusEl.textContent = `Slide ${indiceAtual + 1} / ${slides.length}`;
+      }
+    }
+
+    function irPara(delta) {
+      indiceAtual = Math.max(0, Math.min(slides.length - 1, indiceAtual + delta));
+      slides[indiceAtual].scrollIntoView({ behavior: "smooth", block: "center" });
+      atualizarStatus();
+    }
+
+    function alternarTelaCheia() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    window.addEventListener("keydown", (evento) => {
+      if (evento.key === "ArrowRight" || evento.key === "PageDown") {
+        evento.preventDefault();
+        irPara(1);
+      } else if (evento.key === "ArrowLeft" || evento.key === "PageUp") {
+        evento.preventDefault();
+        irPara(-1);
+      }
+    });
+  </script>
+</body>
+</html>

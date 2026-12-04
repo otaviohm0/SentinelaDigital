@@ -1,0 +1,291 @@
+@startuml 03_classes
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam dpi 300
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam packageStyle rectangle
+
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  BorderThickness 1.2
+  FontColor #0F172A
+  FontStyle bold
+}
+
+skinparam class {
+  BackgroundColor #FFFFFF
+  HeaderBackgroundColor #EFF6FF
+  BorderColor #1E3A8A
+  BorderThickness 1.2
+  FontColor #0F172A
+  AttributeFontColor #1E293B
+}
+
+skinparam arrow {
+  Color #334155
+  FontColor #334155
+  FontSize 10
+}
+
+skinparam note {
+  BackgroundColor #FFFBEB
+  BorderColor #D97706
+  FontColor #78350F
+  FontSize 10
+}
+
+title Diagrama de Classes — Sentinela Digital (UML 2.5)
+
+package "Controladores / Rotas (FastAPI)" {
+  class AnaliseController <<controller>> {
+    + analisar_mensagem(requisicao: RequestAnalise, db: AsyncSession): ResponseAnalise
+    + health_check(): dict
+  }
+
+  class DenunciaController <<controller>> {
+    + denunciar_golpe(denuncia: RequestDenuncia, db: AsyncSession): ResponseDenuncia
+  }
+
+  class AlertasController <<controller>> {
+    # CATEGORIAS_DENUNCIA: dict<str, str>
+    # ORDEM_RISCO: list<str>
+    + dados_alertas(db: AsyncSession): AlertasFeed
+  }
+
+  class UsuarioController <<controller>> {
+    + registrar_usuario(usuario_in: UserCreate, db: AsyncSession): UserResponse
+    + entrar_usuario(credencial: UserLogin, db: AsyncSession): UserResponse
+    + listar_analises_usuario(user_id: int, limite: int, db: AsyncSession): list<AnaliseResumo>
+  }
+}
+
+package "Serviços e Infraestrutura (app/)" {
+  class GeminiService <<service>> {
+    # LIMIAR_CRITICO: int = 80
+    # LIMIAR_ALTO: int = 50
+    # LIMIAR_MEDIO: int = 25
+    - _MAXIMO_INDICADORES: int = 10
+    - _TRECHO_MAXIMO: int = 1500
+    - _cliente: Optional<genai.Client>
+    - _cliente_lock: threading.Lock
+    + analisar_texto(texto: str): dict
+    - _gemini_config(): tuple<Optional<str>, str, int>
+    - _obter_cliente(): genai.Client
+    - _montar_prompt(texto: str): str
+    - _extrair_json(bruto: str): Optional<dict>
+    - _normalizar_resposta(dados: dict, modelo: str): dict
+    - _indice(valor: Any): int
+    - _nivel(indice: int): str
+    - _indicadores(valor: Any): list<dict>
+    - _resumo_erro(exc: Exception): str
+  }
+
+  class GeminiIndisponivel <<exception>> {
+  }
+
+  class AuthService <<service>> {
+    + registrar_usuario(usuario_in: UserCreate, db: AsyncSession): UserResponse
+    + entrar_usuario(credencial: UserLogin, db: AsyncSession): UserResponse
+    + listar_analises_usuario(user_id: int, limite: int, db: AsyncSession): list<AnaliseResumo>
+    - _normalizar_email(email: str): str
+  }
+
+  class DatabaseSessionManager <<infrastructure>> {
+    - DATABASE_URL: URL
+    - engine: AsyncEngine
+    - AsyncSessionLocal: sessionmaker
+    + get_db(): AsyncGenerator<AsyncSession, None>
+    + lifespan(app: FastAPI): AsyncContextManager
+    - _criar_ssl_context(db_host: str): Optional<SSLContext>
+  }
+}
+
+package "Contratos / DTOs (Pydantic v2)" {
+  class RequestAnalise <<dto>> {
+    + mensagem: str
+    + link: Optional<HttpUrl>
+    + user_id: Optional<int>
+  }
+
+  class Indicador <<dto>> {
+    + tipo: str
+    + descricao: str
+    + peso: int = 0
+  }
+
+  class ResponseAnalise <<dto>> {
+    + id: int
+    + user_id: Optional<int>
+    + mensagem: str
+    + link: Optional<str>
+    + indice_risco: int
+    + is_golpe: bool
+    + risk_level: str
+    + label: str
+    + metodo: str
+    + tipo_golpe: str
+    + justificativa: str
+    + recomendacao: str
+    + indicadores: list<Indicador>
+    + criado_em: datetime
+  }
+
+  class RequestDenuncia <<dto>> {
+    + scam_type: str
+    + target_value: str
+    + category: Optional<str>
+    + description: str
+    + state: Optional<str>
+    + anonymous: bool = True
+    + evidence_name: Optional<str>
+  }
+
+  class ResponseDenuncia <<dto>> {
+    + id: int
+    + message: str
+    + criado_em: Optional<str>
+    + duplicada: bool = False
+  }
+
+  class UserCreate <<dto>> {
+    + nome: str
+    + email: str
+  }
+
+  class UserLogin <<dto>> {
+    + email: str
+  }
+
+  class UserResponse <<dto>> {
+    + id: int
+    + nome: str
+    + email: str
+    + created_at: datetime
+  }
+
+  class AnaliseResumo <<dto>> {
+    + id: int
+    + input_type: str
+    + content: str
+    + score: int
+    + risk_level: str
+    + label: str
+    + flags_json: Optional<dict>
+    + created_at: datetime
+  }
+
+  class AlertaItem <<dto>> {
+    + id: int
+    + origem: str
+    + categoria: str
+    + nivel_risco: str
+    + titulo: str
+    + descricao: str
+    + ativo: bool
+    + criado_em: Optional<datetime>
+  }
+
+  class AlertaGrupo <<dto>> {
+    + categoria: str
+    + total: int
+    + maior_risco: str
+    + itens: list<AlertaItem>
+  }
+
+  class AlertasFeed <<dto>> {
+    + ativos: list<AlertaItem>
+    + historico: list<AlertaItem>
+    + por_categoria: list<AlertaGrupo>
+    + total_analises: int
+    + total_denuncias: int
+    + gerado_em: datetime
+  }
+}
+
+package "Entidades de Domínio (ORM / MySQL)" {
+  class User <<entity>> {
+    + id: int <<PK>>
+    + nome: str
+    + email: str <<UNIQUE>>
+    + created_at: Optional<datetime>
+  }
+
+  class Analysis <<entity>> {
+    + id: int <<PK>>
+    + user_id: Optional<int> <<FK>>
+    + input_type: str
+    + content: str
+    + score: int
+    + risk_level: str
+    + label: str
+    + flags_json: dict
+    + created_at: Optional<datetime>
+  }
+
+  class ScamReport <<entity>> {
+    + id: int <<PK>>
+    + scam_type: str
+    + target_value: str
+    + category: Optional<str>
+    + description: str
+    + state: Optional<str>
+    + anonymous: int = 1
+    + evidence_name: Optional<str>
+    + status: str = "pending"
+    + created_at: Optional<datetime>
+  }
+}
+
+' Associações entre entidades de domínio
+Analysis "0..*" --> "0..1" User : vinculada a\n(user_id FK)
+
+' Composições e agregações entre DTOs
+ResponseAnalise "1" *--> "0..10" Indicador : compõe
+AlertasFeed "1" *--> "0..*" AlertaItem : ativos / historico
+AlertasFeed "1" *--> "0..*" AlertaGrupo : por_categoria
+AlertaGrupo "1" o--> "1..10" AlertaItem : agrupa
+
+' Associações e dependências dos controladores e serviços
+AnaliseController "1" --> "1" GeminiService : aciona
+GeminiService ..> GeminiIndisponivel : <<throws>>
+UsuarioController "1" --> "1" AuthService : delega
+
+AnaliseController ..> DatabaseSessionManager : usa AsyncSession
+DenunciaController ..> DatabaseSessionManager : usa AsyncSession
+AlertasController ..> DatabaseSessionManager : usa AsyncSession
+AuthService ..> DatabaseSessionManager : usa AsyncSession
+
+AnaliseController ..> RequestAnalise : recebe
+AnaliseController ..> ResponseAnalise : retorna
+AnaliseController ..> Analysis : persiste
+AnaliseController ..> User : valida existência
+
+DenunciaController ..> RequestDenuncia : recebe
+DenunciaController ..> ResponseDenuncia : retorna
+DenunciaController ..> ScamReport : verifica duplicidade / persiste
+
+AlertasController ..> AlertasFeed : retorna
+AlertasController ..> Analysis : consulta (label = golpe)
+AlertasController ..> ScamReport : consulta (status = approved)
+
+AuthService ..> UserCreate : recebe
+AuthService ..> UserLogin : recebe
+AuthService ..> UserResponse : retorna
+AuthService ..> AnaliseResumo : retorna
+AuthService ..> User : consulta / persiste
+AuthService ..> Analysis : consulta histórico
+
+note bottom of AnaliseController
+  Mapeamento físico no monólito:
+  - Controladores, AuthService, DTOs, ORM e
+    DatabaseSessionManager residem em app/main.py.
+  - GeminiService e GeminiIndisponivel
+    correspondem ao módulo app/gemini.py.
+end note
+
+@enduml

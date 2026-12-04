@@ -1,11 +1,11 @@
 # Sentinela Digital
 
-Aplicação full-stack para analisar mensagens e links suspeitos com IA (Google Gemini), registrar denúncias de golpes e acompanhar alertas da comunidade. O backend é uma API FastAPI assíncrona conectada ao MySQL que também serve o frontend estático (`static/`) na raiz.
+Aplicação full-stack para analisar mensagens, links e prints de tela suspeitos com IA (Google Gemini), registrar denúncias de golpes e acompanhar alertas da comunidade. O backend é uma API FastAPI assíncrona conectada ao MySQL que também serve o frontend estático (`static/`) na raiz.
 
 ## Arquitetura
 
 ```text
-Navegador (static/) -> FastAPI (app/main.py) -> app/gemini.py (Gemini) -> SQLAlchemy/asyncmy -> MySQL
+Navegador (static/) -> FastAPI (app/main.py) -> app/gemini.py (Gemini multimodal) -> SQLAlchemy/asyncmy -> MySQL / TiDB
 ```
 
 ## Como rodar
@@ -40,8 +40,10 @@ Copie [.env.example](.env.example) para `.env` na raiz do projeto (não versiona
 | `DB_CHARSET` | não | `utf8mb4` | charset da conexão `asyncmy` |
 | `APP_NAME` | não | `Sentinela Digital` | nome da aplicação |
 | `APP_ALLOWED_ORIGINS` | não | `*` | origens CORS separadas por vírgula |
-| `GEMINI_MODEL` | não | `gemini-2.5-flash-lite` | modelo Gemini utilizado |
+| `GEMINI_MODEL` | não | `gemini-3.5-flash-lite` | modelo Gemini multimodal utilizado |
 | `GEMINI_TIMEOUT` | não | `30` | timeout em segundos (mínimo `5`) |
+| `USE_ADVANCED_DB` | não | `false` | ativa Views, Stored Procedure, Functions e `audit_logs` no MySQL 8+ local |
+| `DB_SSL` / `DB_SSL_CA` | não | automático em nuvem | habilita TLS/SSL (automático para TiDB Cloud / Vercel remoto) |
 
 `GEMINI_API_KEY` é **obrigatória**: é o único mecanismo de análise. Sem a chave, ou se a API falhar, `POST /analisar` responde **503** e nada é gravado no banco.
 
@@ -55,10 +57,12 @@ Copie [.env.example](.env.example) para `.env` na raiz do projeto (não versiona
 
 ## Estrutura do projeto
 
-- `app/main.py` — aplicação FastAPI, conexão/modelos MySQL, schemas Pydantic, endpoints REST e entrega de `static/`.
-- `app/gemini.py` — integração com o Gemini, prompt anti-injection e normalização da resposta.
+- `app/main.py` — aplicação FastAPI, conexão/modelos MySQL, validação de prints, schemas Pydantic, endpoints REST e entrega de `static/`.
+- `app/gemini.py` — integração multimodal com o Gemini (`analisar_conteudo` com texto e `Part.from_bytes`), prompt anti-injection e normalização da resposta.
+- `app/db_operations.py` — consumo opcional de Views, Stored Procedure, Functions e `audit_logs` com fallback seguro via ORM.
 - `static/` — frontend HTML/CSS/JS puro (`index.html`, `analisar.html`, `alertas.html`, `denunciar.html`, `educativo.html`, `conta.html`, `style.css`, `script.js`).
-- `database.sql` — script DDL do banco MySQL.
+- `database.sql` — script DDL base do banco MySQL / TiDB Cloud.
+- `database/avaliacao_bd.sql` — script MySQL 8+ com DQL avançado, Views, Stored Procedure, Functions, Triggers e DCL.
 - `.env.example` e `requirements.txt` — modelo de configuração e dependências Python.
 - `DOCUMENTACAO.md` — documentação técnica completa ponta a ponta.
 
@@ -66,21 +70,28 @@ Copie [.env.example](.env.example) para `.env` na raiz do projeto (não versiona
 
 | Método | Rota | Função |
 |---|---|---|
-| POST | `/analisar` | analisa a mensagem/link com a IA e grava em `analyses` (`201`) |
+| POST | `/analisar` | analisa mensagem, link e/ou print de tela com a IA e grava em `analyses` (`201`) |
 | POST | `/denunciar` | registra denúncia em `scam_reports` com deduplicação (`201`) |
+| PATCH | `/denuncias/{report_id}/moderar` | modera status da denúncia via `sp_moderar_denuncia` ou fallback ORM (`200`) |
 | GET | `/alertas/dados` | feed de alertas montado a partir do banco (`200`) |
+| GET | `/alertas/publicos` | lista denúncias aprovadas via view `vw_alertas_publicos` ou fallback ORM (`200`) |
 | POST | `/usuarios` | cadastra usuário (`201`; `409` se o e-mail já existe) |
 | POST | `/usuarios/entrar` | localiza usuário já cadastrado pelo e-mail (`200`; `404` se não existir) |
+| GET | `/usuarios/resumo` | resumo agregado via view `vw_resumo_usuarios` ou fallback ORM (`200`) |
 | GET | `/usuarios/{user_id}/analises` | lista as últimas análises do usuário (`200`; `404` se não existir) |
-| GET | `/health` | status básico da API e disponibilidade da IA (`200`) |
+| GET | `/usuarios/{user_id}/estatisticas` | total e perfil de risco via Functions SQL ou fallback ORM (`200`, exibido no painel de estatísticas em `conta.html`) |
+| GET | `/auditoria/logs` | lista eventos recentes gravados pelas triggers em `audit_logs` (`200`) |
+| GET | `/health` | status básico da API, disponibilidade da IA e modo de BD avançado (`200`) |
 
 ### Contrato de `POST /analisar`
 
-Requisição:
+Requisição (informe ao menos `mensagem`, `link` ou `imagem_base64`):
 ```json
 {
-  "mensagem": "texto de 1 a 1000 caracteres",
+  "mensagem": "texto opcional de até 1000 caracteres",
   "link": "https://exemplo.com (opcional)",
+  "imagem_base64": "base64 ou data URL opcional (PNG, JPG ou WebP até 3 MB)",
+  "imagem_mime": "image/jpeg",
   "user_id": 1
 }
 ```
@@ -92,26 +103,31 @@ Resposta `201`:
   "user_id": 1,
   "mensagem": "...",
   "link": null,
+  "possui_imagem": true,
+  "texto_extraido": "resumo curto do texto observado no print",
   "indice_risco": 95,
   "is_golpe": true,
   "risk_level": "critico",
   "label": "golpe",
-  "metodo": "gemini/gemini-2.5-flash-lite",
+  "metodo": "gemini/gemini-3.5-flash-lite",
   "tipo_golpe": "phishing_bancario",
   "justificativa": "...",
   "recomendacao": "...",
   "indicadores": [{ "tipo": "urgencia", "descricao": "...", "peso": 0 }],
-  "criado_em": "2026-11-23T18:18:09"
+  "criado_em": "2026-12-02T23:30:00"
 }
 ```
 
-- A análise é feita exclusivamente pela IA; `metodo` informa o modelo usado.
+- A análise é feita exclusivamente pela IA (texto, link e/ou print de tela); `metodo` informa o modelo usado.
+- Na interface `analisar.html`, o usuário pode clicar, arrastar uma imagem ou pressionar **Ctrl+V** para colar um print; o navegador comprime a imagem via `<canvas>` (lado máximo 1280 px, JPEG) antes do envio.
+- Os bytes do print **não são armazenados no banco** — apenas metadados (`possui_imagem`, `imagem_mime`) e o resumo textual são persistidos em `analyses`.
+- Prints com formato fora de PNG/JPG/WebP, assinatura (*magic bytes*) inválida ou tamanho acima de 3 MB retornam **400**.
 - `indice_risco` (`0`–`100`) é um **índice de risco**, não uma probabilidade estatística.
 - Níveis: `critico` (`>=80`), `alto` (`>=50`), `medio` (`>=25`) e `baixo` (`<25`).
 
 ## Falha da IA
 
-Sem chave, sem conexão ou com erro/limite da API, `POST /analisar` responde **503** com `{ "detail": "Não foi possível analisar a mensagem agora. Tente novamente em instantes." }`. Nada é gravado e nenhum resultado aproximado é devolvido.
+Sem chave, sem conexão ou com erro/limite da API, `POST /analisar` responde **503** com `{ "detail": "Não foi possível analisar o conteúdo agora. Tente novamente em instantes." }`. Nada é gravado e nenhum resultado aproximado é devolvido.
 
 ## Solução de problemas
 

@@ -1,0 +1,300 @@
+<mxfile host="app.diagrams.net" agent="SentinelaDigital-UML" version="24.7.17">
+  <diagram id="seq_sentinela" name="06 - Diagrama de Sequência">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1360" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Diagrama de Sequência — Analisar Mensagem ou Link Suspeito (POST /analisar) (UML 2.5)" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1100" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="Usuário" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=0;container=1;collapsible=0;recursiveResize=0;verticalAlign=top;spacingTop=36;outlineConnect=0;fillColor=#F8FAFC;strokeColor=#1F2937;strokeWidth=1.3;fontFamily=Arial;fontSize=11.5;fontStyle=1;fontColor=#0F172A;size=55;" vertex="1" parent="1">
+          <mxGeometry x="75" y="80" width="50" height="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="Interface Web&#10;(analisar.html)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=0;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#0F172A;size=55;" vertex="1" parent="1">
+          <mxGeometry x="280" y="80" width="160" height="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="API FastAPI&#10;(app/main.py)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=0;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#0F172A;size=55;" vertex="1" parent="1">
+          <mxGeometry x="580" y="80" width="160" height="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="Serviço IA&#10;(app/gemini.py)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=0;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#0F172A;size=55;" vertex="1" parent="1">
+          <mxGeometry x="890" y="80" width="160" height="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="API Externa Gemini" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=0;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#0F172A;size=55;" vertex="1" parent="1">
+          <mxGeometry x="1190" y="80" width="160" height="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="Banco de Dados&#10;MySQL" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=0;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontFamily=Arial;fontSize=11;fontStyle=1;fontColor=#0F172A;size=55;" vertex="1" parent="1">
+          <mxGeometry x="1440" y="80" width="160" height="1230" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="354" y="165" width="12" height="1085" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="654" y="330" width="12" height="900" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="1514" y="480" width="12" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="964" y="650" width="12" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="1264" y="725" width="12" height="410" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.1;" vertex="1" parent="1">
+          <mxGeometry x="1514" y="875" width="12" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=0;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=70;height=22;fillColor=none;strokeColor=#1E3A8A;strokeWidth=1.2;fontFamily=Arial;fontSize=10.5;fontStyle=1;fontColor=#0F172A;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="50" y="225" width="1550" height="1045" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="[mensagem e link vazios]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="130" y="228" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="" style="line;strokeWidth=1;dashed=1;html=0;strokeColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="50" y="290" width="1550" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="[entrada válida no cliente]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="130" y="298" width="200" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=0;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=70;height=22;fillColor=none;strokeColor=#1E3A8A;strokeWidth=1.2;fontFamily=Arial;fontSize=10.5;fontStyle=1;fontColor=#0F172A;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="320" y="390" width="1265" height="860" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="[payload inválido]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="400" y="393" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="" style="line;strokeWidth=1;dashed=1;html=0;strokeColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="320" y="445" width="1265" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="[payload válido]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="400" y="453" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="opt" style="shape=umlFrame;whiteSpace=wrap;html=0;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=70;height=22;fillColor=none;strokeColor=#1E3A8A;strokeWidth=1.2;fontFamily=Arial;fontSize=10.5;fontStyle=1;fontColor=#0F172A;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="470" width="965" height="165" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="[Usuário Autenticado: user_id != null]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="680" y="473" width="290" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="opt" style="shape=umlFrame;whiteSpace=wrap;html=0;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=70;height=22;fillColor=none;strokeColor=#1E3A8A;strokeWidth=1.2;fontFamily=Arial;fontSize=10.5;fontStyle=1;fontColor=#0F172A;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="340" y="545" width="380" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="26" value="[user_id inexistente]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="420" y="548" width="180" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="27" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=0;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=70;height=22;fillColor=none;strokeColor=#1E3A8A;strokeWidth=1.2;fontFamily=Arial;fontSize=10.5;fontStyle=1;fontColor=#0F172A;align=left;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="320" y="760" width="1265" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="28" value="[IA respondeu com JSON válido]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="400" y="763" width="230" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="29" value="" style="line;strokeWidth=1;dashed=1;html=0;strokeColor=#64748B;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1045" width="1265" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="[timeout, sem GEMINI_API_KEY&#10;ou JSON inválido]" style="text;html=0;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=middle;fontFamily=Arial;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="400" y="1053" width="230" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="31" value="1: preenche mensagem/link e clica em &quot;Analisar agora&quot;" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="175" as="sourcePoint" />
+            <mxPoint x="354" y="175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="32" value="2: runAnalysis(): valida campos e normaliza link" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="366" y="192" as="sourcePoint" />
+            <mxPoint x="366" y="218" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="410" y="192" />
+              <mxPoint x="410" y="218" />
+            </Array>
+            <mxPoint x="48" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="33" value="3: exibe erro em #form-error" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="354" y="272" as="sourcePoint" />
+            <mxPoint x="100" y="272" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="34" value="4: getStoredUser() (localStorage)" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="366" y="305" as="sourcePoint" />
+            <mxPoint x="366" y="331" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="410" y="305" />
+              <mxPoint x="410" y="331" />
+            </Array>
+            <mxPoint x="48" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="35" value="5: POST /analisar (RequestAnalise: mensagem, link, imagem_base64, user_id)" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="366" y="345" as="sourcePoint" />
+            <mxPoint x="654" y="345" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="36" value="6: valida RequestAnalise (Pydantic v2)" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="666" y="355" as="sourcePoint" />
+            <mxPoint x="666" y="381" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="710" y="355" />
+              <mxPoint x="710" y="381" />
+            </Array>
+            <mxPoint x="48" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="37" value="7: HTTP 422 Unprocessable Entity" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="654" y="422" as="sourcePoint" />
+            <mxPoint x="366" y="422" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="38" value="8: exibe validação em #form-error" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="354" y="432" as="sourcePoint" />
+            <mxPoint x="100" y="432" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="39" value="9: SELECT users.id WHERE id = user_id LIMIT 1" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="666" y="498" as="sourcePoint" />
+            <mxPoint x="1514" y="498" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="40" value="10: registro User ou None" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1514" y="526" as="sourcePoint" />
+            <mxPoint x="666" y="526" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="41" value="11: HTTP 404 Not Found" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="654" y="582" as="sourcePoint" />
+            <mxPoint x="366" y="582" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="42" value="12: clearStoredUser() e reenvia POST /analisar (user_id = null)" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="366" y="612" as="sourcePoint" />
+            <mxPoint x="654" y="612" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="43" value="13: await run_in_threadpool(analisar_conteudo, texto, imagem_bytes, imagem_mime)" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="666" y="665" as="sourcePoint" />
+            <mxPoint x="964" y="665" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="44" value="14: _gemini_config() e _montar_prompt(texto, possui_imagem)" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="976" y="682" as="sourcePoint" />
+            <mxPoint x="976" y="708" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1020" y="682" />
+              <mxPoint x="1020" y="708" />
+            </Array>
+            <mxPoint x="48" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="45" value="15: models.generate_content(model, [prompt, Part.from_bytes], JSON)" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="976" y="735" as="sourcePoint" />
+            <mxPoint x="1264" y="735" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="46" value="16: resposta JSON estruturada" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1264" y="800" as="sourcePoint" />
+            <mxPoint x="976" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="47" value="17: _extrair_json() e _normalizar_resposta()" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="976" y="818" as="sourcePoint" />
+            <mxPoint x="976" y="844" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1020" y="818" />
+              <mxPoint x="1020" y="844" />
+            </Array>
+            <mxPoint x="48" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="48" value="18: dict normalizado (indice_risco, risk_level, label, indicadores)" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="964" y="862" as="sourcePoint" />
+            <mxPoint x="666" y="862" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="49" value="19: INSERT INTO analyses (...) + COMMIT + REFRESH" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="666" y="895" as="sourcePoint" />
+            <mxPoint x="1514" y="895" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="50" value="20: Analysis (id, created_at)" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1514" y="928" as="sourcePoint" />
+            <mxPoint x="666" y="928" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="51" value="21: HTTP 201 Created (ResponseAnalise)" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="654" y="962" as="sourcePoint" />
+            <mxPoint x="366" y="962" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="52" value="22: renderResult(data) (createEl + textContent)" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="366" y="980" as="sourcePoint" />
+            <mxPoint x="366" y="1006" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="410" y="980" />
+              <mxPoint x="410" y="1006" />
+            </Array>
+            <mxPoint x="48" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="53" value="23: exibe nível de risco, medidor, sinais e recomendação" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="354" y="1022" as="sourcePoint" />
+            <mxPoint x="100" y="1022" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="54" value="24: erro / timeout (GEMINI_TIMEOUT)" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1264" y="1095" as="sourcePoint" />
+            <mxPoint x="976" y="1095" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="55" value="25: _resumo_erro() (mascara credenciais)" style="endArrow=block;endFill=1;endSize=8;html=0;strokeColor=#334155;strokeWidth=1.2;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="976" y="1112" as="sourcePoint" />
+            <mxPoint x="976" y="1138" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1020" y="1112" />
+              <mxPoint x="1020" y="1138" />
+            </Array>
+            <mxPoint x="48" y="0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="56" value="26: raise GeminiIndisponivel" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="964" y="1152" as="sourcePoint" />
+            <mxPoint x="666" y="1152" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="57" value="27: HTTP 503 Service Unavailable" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="654" y="1185" as="sourcePoint" />
+            <mxPoint x="366" y="1185" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="58" value="28: exibe card #api-error com &quot;Tentar novamente&quot;" style="endArrow=open;endSize=9;dashed=1;html=0;strokeColor=#334155;strokeWidth=1.1;fontFamily=Arial;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="354" y="1212" as="sourcePoint" />
+            <mxPoint x="100" y="1212" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

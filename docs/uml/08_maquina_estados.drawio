@@ -1,0 +1,116 @@
+<mxfile host="app.diagrams.net" agent="SentinelaDigital-UML" version="24.7.17">
+  <diagram id="stm_sentinela" name="08 - Máquina de Estados (ScamReport)">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1650" pageHeight="1100" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Diagrama de Máquina de Estados — Ciclo de Vida da Denúncia (ScamReport) (UML 2.5)" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1120" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="" style="ellipse;html=0;shape=startState;fillColor=#1E3A8A;strokeColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="80" y="145" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="4" value="Submetida" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=16;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="340" y="100" width="350" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="entry / normalizar scam_type, target_value e description&#10;do / verificar duplicidade exata em scam_reports&#10;exit / definir resultado da triagem inicial" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;rounded=1;arcSize=12;" vertex="1" parent="4">
+          <mxGeometry x="0" y="30" width="350" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="" style="ellipse;html=0;shape=endState;fillColor=#1E3A8A;strokeColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="930" y="145" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="Pendente&#10;(status = 'pending')" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=16;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="340" y="315" width="350" height="133" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="entry / persistir ScamReport com status = &quot;pending&quot; e created_at&#10;do / aguardar moderação (oculta em GET /alertas/dados)&#10;exit / selecionar registro para análise do administrador" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;rounded=1;arcSize=12;" vertex="1" parent="7">
+          <mxGeometry x="0" y="42" width="350" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="Em Moderação" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=16;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="340" y="540" width="350" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="entry / consultar scam_reports WHERE status = &quot;pending&quot;&#10;do / avaliar veracidade do alvo, descrição e privacidade&#10;exit / registrar decisão de moderação" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;rounded=1;arcSize=12;" vertex="1" parent="9">
+          <mxGeometry x="0" y="30" width="350" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="Rejeitada&#10;(status = 'rejected')" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=16;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="785" width="310" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="12" value="entry / persistir status = &quot;rejected&quot; no banco&#10;do / manter fora do feed público de alertas" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;rounded=1;arcSize=12;" vertex="1" parent="11">
+          <mxGeometry x="0" y="42" width="310" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" style="ellipse;html=0;shape=endState;fillColor=#1E3A8A;strokeColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="180" y="965" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="14" value="Aprovada&#10;(status = 'approved')" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=16;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="520" y="770" width="340" height="103" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="entry / persistir status = &quot;approved&quot; no banco&#10;do / tornar registro elegível em GET /alertas/dados&#10;exit / classificar janela temporal (7 dias)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;rounded=1;arcSize=12;" vertex="1" parent="14">
+          <mxGeometry x="0" y="42" width="340" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="16" value="Publicada em Alertas" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=16;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="520" width="380" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="entry / mapear scam_type via CATEGORIAS_DENUNCIA (ativo = true)&#10;do / exibir em AlertasFeed.ativos e por_categoria&#10;exit / encerrar janela ativa de 7 dias" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;rounded=1;arcSize=12;" vertex="1" parent="16">
+          <mxGeometry x="0" y="30" width="380" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="18" value="Arquivada" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;rounded=1;arcSize=16;whiteSpace=wrap;html=0;fillColor=#EFF6FF;strokeColor=#1E3A8A;strokeWidth=1.3;fontColor=#0F172A;fontFamily=Arial;fontSize=11.5;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="770" width="380" height="91" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="entry / classificar com ativo = false em AlertasFeed.historico&#10;do / exibir na aba &quot;Histórico&quot; (limite de 20 itens)" style="text;strokeColor=none;fillColor=#F8FAFC;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;spacingBottom=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=0;fontColor=#1E293B;fontFamily=Arial;fontSize=10.5;rounded=1;arcSize=12;" vertex="1" parent="18">
+          <mxGeometry x="0" y="30" width="380" height="61" as="geometry" />
+        </mxCell>
+        <mxCell id="20" value="" style="ellipse;html=0;shape=endState;fillColor=#1E3A8A;strokeColor=#1E3A8A;" vertex="1" parent="1">
+          <mxGeometry x="1234" y="965" width="32" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="enviarDenuncia(RequestDenuncia)&#10;[payload válido] / acionar DenunciaController" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="3" target="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="22" value="duplicidadeDetectada&#10;[registro idêntico existe] / HTTP 201 (duplicada = true)" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="4" target="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="23" value="validacaoConcluida&#10;[não duplicada] / db.commit() e HTTP 201" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="4" target="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="24" value="iniciarModeracao()&#10;[administrador consulta pendentes] / inspecionar relato" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="7" target="9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="25" value="rejeitarDenuncia()&#10;[inválida ou spam] / UPDATE status = &quot;rejected&quot;" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="9" target="11">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="195" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="26" value="aprovarDenuncia()&#10;[relato válido] / UPDATE status = &quot;approved&quot;" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="9" target="14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="27" value="encerrarCiclo() / reter para auditoria" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="11" target="13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="28" value="gerarFeedAlertas()&#10;[created_at &gt;= agora - 7 dias] / incluir em ativos" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="14" target="16">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="815" />
+              <mxPoint x="950" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="29" value="gerarFeedAlertas()&#10;[created_at &lt; agora - 7 dias] / incluir em historico" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="14" target="18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="30" value="tempoDecorrido&#10;[created_at &lt; agora - 7 dias] / mover para historico" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="16" target="18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="31" value="encerrarCiclo()&#10;[fora das 200 aprovadas mais recentes]" style="endArrow=open;endSize=10;html=0;strokeColor=#334155;strokeWidth=1.3;fontFamily=Arial;fontSize=10;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;rounded=0;" edge="1" parent="1" source="18" target="20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="32" value="Alinhado a database.sql e app/main.py:&#10;- Toda nova denúncia é criada com status = &quot;pending&quot;.&#10;- A moderação ocorre diretamente no MySQL (UPDATE).&#10;- Apenas status = &quot;approved&quot; entra no feed GET /alertas/dados,&#10;  com janela de 7 dias calculada em dados_alertas()." style="shape=note;whiteSpace=wrap;html=0;backgroundOutline=1;darkOpacity=0.05;size=16;align=left;verticalAlign=top;spacing=8;spacingTop=10;fillColor=#FFFBEB;strokeColor=#D97706;fontColor=#78350F;fontFamily=Arial;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="100" width="420" height="115" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

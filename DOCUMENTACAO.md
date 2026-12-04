@@ -1,35 +1,46 @@
 # Documentação Técnica — Sentinela Digital
 
-Documentação técnica de ponta a ponta do projeto **Sentinela Digital**, baseada exclusivamente no código-fonte atual do repositório (`app/`, `static/`, `database.sql` e `requirements.txt`).
+Documentação técnica de ponta a ponta do projeto **Sentinela Digital**, baseada exclusivamente no código-fonte atual do repositório (`app/`, `static/`, `database.sql`, `database/` e `requirements.txt`).
 
 ---
 
 ## 1. Visão Geral e Arquitetura Full-Stack
 
-O **Sentinela Digital** é uma aplicação web para verificação de mensagens e links suspeitos de golpe digital no contexto brasileiro, registro comunitário de denúncias e acompanhamento de alertas recentes.
+O **Sentinela Digital** é uma aplicação web para verificação de mensagens, links e prints de tela suspeitos de golpe digital no contexto brasileiro, registro comunitário de denúncias e acompanhamento de alertas recentes.
 
 A aplicação funciona em arquitetura monolítica integrada:
-- O **backend FastAPI** ([app/main.py](app/main.py)) expõe os endpoints REST em JSON e também serve os arquivos estáticos do **frontend** ([static/](static/)) na mesma origem (`/`).
-- O **frontend** em HTML, CSS e JavaScript vanilla ([static/script.js](static/script.js)) consome a API via `fetch()` e renderiza os resultados no DOM.
-- A **inteligência artificial** ([app/gemini.py](app/gemini.py)) integra-se à API do **Google Gemini** (`google-genai`) para classificar mensagens/links, calcular índice de risco, gerar justificativa, recomendação e indicadores.
-- A **persistência** é feita em **MySQL** de forma assíncrona via **SQLAlchemy** (`asyncmy`).
+- O **backend FastAPI** ([app/main.py](app/main.py)) expõe os endpoints REST em JSON, valida prints enviados pelo navegador e também serve os arquivos estáticos do **frontend** ([static/](static/)) na mesma origem (`/`).
+- O **módulo de operações de BD** ([app/db_operations.py](app/db_operations.py)) consome Views, Stored Procedure, Functions e `audit_logs` do MySQL 8+ local quando `USE_ADVANCED_DB=true`, com fallback automático via ORM para manter compatibilidade na nuvem (Vercel + TiDB Cloud Serverless).
+- O **frontend** em HTML, CSS e JavaScript vanilla ([static/script.js](static/script.js)) consome a API via `fetch()`, comprime prints de tela no cliente via `<canvas>` e renderiza os resultados no DOM.
+- A **inteligência artificial** ([app/gemini.py](app/gemini.py)) integra-se à API do **Google Gemini** (`google-genai`, modelo padrão `gemini-3.5-flash-lite`) para análise multimodal de mensagens, links e imagens (`Part.from_bytes`), calculando índice de risco, justificativa, recomendação e indicadores.
+- A **persistência** é feita em **MySQL** (ou TiDB Cloud com TLS) de forma assíncrona via **SQLAlchemy** (`asyncmy`).
 
 ### 1.1 Árvore de Arquivos do Projeto
 
 ```text
-SentinelaDigital - Testes/
+SentinelaDigital/
 ├── app/
 │   ├── __init__.py                         # Define o pacote Python da aplicação
-│   ├── main.py                             # Aplicação FastAPI, conexão MySQL, ORM, Pydantic, rotas e StaticFiles
-│   └── gemini.py                           # Cliente Gemini, prompt anti-injection, parsing JSON e normalização de risco
+│   ├── main.py                             # Aplicação FastAPI, conexão MySQL/TLS, validação de prints, ORM, Pydantic, rotas e StaticFiles
+│   ├── gemini.py                           # Cliente Gemini multimodal, prompt anti-injection, parsing JSON e normalização de risco
+│   └── db_operations.py                    # Operações avançadas MySQL 8+ (Views, Procedure, Functions, audit_logs) com fallback ORM
+├── database/
+│   └── avaliacao_bd.sql                    # Script MySQL 8+ (DQL avançado, Views, Procedure, Functions, Triggers, DTL e DCL)
+├── docs/
+│   ├── pitch.html                          # Apresentação interativa em slides (HTML/CSS 16:9)
+│   ├── roteiro_apresentacao_bd.md          # Roteiro passo a passo de demonstração do BD + API
+│   ├── roteiro_pitch.md                    # Roteiro completo da apresentação de pitch (falas, tempo e Q&A)
+│   └── uml/                                # Especificação de casos de uso e 8 diagramas UML 2.5 (.drawio e PDFs)
+├── scripts/
+│   └── testar_avaliacao_bd.py              # Script automatizado de verificação dos endpoints contra a API
 ├── static/
 │   ├── index.html                          # Página inicial, inspetor interativo de exemplos e catálogo de golpes comuns
-│   ├── analisar.html                       # Formulário de análise de mensagem/link via IA e exibição do diagnóstico
+│   ├── analisar.html                       # Formulário de análise de mensagem, link e/ou print de tela via IA e exibição do diagnóstico
 │   ├── alertas.html                        # Painel de alertas ativos (7 dias), por categoria e histórico com filtros
 │   ├── denunciar.html                      # Formulário de registro de denúncia de golpe com detecção de duplicidade
 │   ├── educativo.html                      # Guias de prevenção filtráveis por canal e busca textual no cliente
-│   ├── conta.html                          # Cadastro de perfil sem senha e histórico de análises do usuário
-│   ├── script.js                           # Lógica de interface, integração fetch() com a API e manipulação segura do DOM
+│   ├── conta.html                          # Cadastro de perfil sem senha, estatísticas da conta e histórico de análises do usuário
+│   ├── script.js                           # Lógica de interface, compressão de prints (<canvas>), integração fetch() e DOM seguro
 │   └── style.css                           # Design system ("Obsidiana & Lima"), tokens :root, componentes e responsividade
 ├── .vscode/
 │   └── settings.json                       # Configuração do interpretador Python (.venv) no VS Code
@@ -38,15 +49,19 @@ SentinelaDigital - Testes/
 ├── .gitignore                              # Regras de exclusão (.venv, __pycache__, *.pyc, *.log, .aider*, .env, .env.*)
 ├── CONVENTIONS.md                          # Regras internas de stack, preservação, banco e postura do projeto
 ├── database.sql                            # Script DDL base para criação do banco SentinelaDigital e tabelas
+├── DOCUMENTACAO.md                         # Documentação técnica completa ponta a ponta
+├── paginas.pdf                             # Guia visual das páginas do frontend
+├── pitch.pdf                               # Apresentação em slides (PDF 16:9)
 ├── README.md                               # Resumo introdutório e instruções gerais do repositório
-└── requirements.txt                        # Dependências Python do projeto (UTF-8 sem BOM)
+├── requirements.txt                        # Dependências Python do projeto (UTF-8 sem BOM)
+└── vercel.json                             # Configuração serverless da API na Vercel
 ```
 
 ### 1.2 Como o Frontend é Servido e se Comunica com o Backend
 
-- **Mesma origem (padrão):** no final de [app/main.py](app/main.py#L585-L587), após o registro de todas as rotas da API, o FastAPI monta `static/` na raiz via `app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")`. Assim, `GET /` entrega `static/index.html` e cada página HTML, CSS e JS é servida diretamente pelo Uvicorn na mesma origem da API (`http://127.0.0.1:8000`).
+- **Mesma origem (padrão):** no final de [app/main.py](app/main.py), após o registro de todas as rotas da API, o FastAPI monta `static/` na raiz via `app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")`. Assim, `GET /` entrega `static/index.html` e cada página HTML, CSS e JS é servida diretamente pelo Uvicorn na mesma origem da API (`http://127.0.0.1:8000`).
 - **Comunicação no JavaScript:** em [static/script.js](static/script.js#L2), `API_BASE` é `""` (caminhos relativos na mesma origem como `/analisar`, `/alertas/dados`, `/denunciar`, `/usuarios`) quando servido via HTTP/HTTPS, com fallback automático para `"http://127.0.0.1:8000"` apenas quando `window.location.protocol === "file:"`.
-- **Origem separada (CORS):** o middleware `CORSMiddleware` em [app/main.py](app/main.py#L283-L292) lê `APP_ALLOWED_ORIGINS` (padrão `"*"`), liberando métodos `GET` e `POST`, cabeçalho `Content-Type` e `allow_credentials=False`.
+- **Origem separada (CORS):** o middleware `CORSMiddleware` em [app/main.py](app/main.py) lê `APP_ALLOWED_ORIGINS` (padrão `"*"`), liberando métodos `GET`, `POST` e `PATCH`, cabeçalho `Content-Type` e `allow_credentials=False`.
 
 ### 1.3 Diagrama de Fluxo de Ponta a Ponta
 
@@ -57,19 +72,25 @@ sequenceDiagram
     participant API as FastAPI (app/main.py)
     participant IA as Motor IA (app/gemini.py)
     participant GM as Google Gemini API
-    participant DB as MySQL (SentinelaDigital)
+    participant DB as MySQL / TiDB (SentinelaDigital)
 
-    U->>FE: Preenche mensagem/link em analisar.html e envia
-    FE->>API: POST /analisar (JSON: mensagem, link, user_id)
+    U->>FE: Informa mensagem, link e/ou print (upload, drag-drop ou Ctrl+V)
+    opt Print selecionado
+        FE->>FE: compressScreenshot() (<canvas> máx. 1280px, JPEG 0.82)
+    end
+    FE->>API: POST /analisar (JSON: mensagem, link, imagem_base64, imagem_mime, user_id)
+    opt imagem_base64 informada
+        API->>API: _decodificar_imagem_print() (MIME, magic bytes, máx. 3 MB -> HTTP 400 se inválido)
+    end
     opt user_id informado
         API->>DB: SELECT users.id WHERE id = user_id
         DB-->>API: Encontrado ou NULL (404 se inexistente)
     end
-    API->>IA: run_in_threadpool(analisar_texto, texto)
-    IA->>GM: client.models.generate_content(model, prompt, JSON)
+    API->>IA: run_in_threadpool(analisar_conteudo, texto, imagem_bytes, imagem_mime)
+    IA->>GM: client.models.generate_content(model, [prompt, Part.from_bytes], JSON)
     GM-->>IA: Resposta JSON (ou erro -> GeminiIndisponivel -> HTTP 503)
-    IA-->>API: Dicionário normalizado (indice_risco, nivel_risco, label, indicadores)
-    API->>DB: INSERT INTO analyses (...) + COMMIT + REFRESH
+    IA-->>API: Dicionário normalizado (indice_risco, nivel_risco, label, texto_extraido, indicadores)
+    API->>DB: INSERT INTO analyses (sem bytes da imagem) + COMMIT + REFRESH
     DB-->>API: Registro salvo com id e created_at
     API-->>FE: HTTP 201 ResponseAnalise (JSON)
     FE->>U: Renderiza badge, medidor, justificativa, sinais e recomendação
@@ -85,12 +106,12 @@ sequenceDiagram
 |---|---|---|
 | Linguagem Backend | Python 3.12+ (ambiente configurado para 3.13) | Lógica da API e integração com IA |
 | Framework Web / ASGI | FastAPI + Uvicorn | Endpoints REST, validação Pydantic e entrega de arquivos estáticos |
-| ORM / Driver Assíncrono | SQLAlchemy (`asyncio`) + `asyncmy` | Mapeamento ORM (`Analysis`, `ScamReport`, `User`) e pool assíncrono no MySQL |
-| Validação de Dados | Pydantic v2 (`BaseModel`, `HttpUrl`, `Field`) | Contratos de entrada/saída e serialização `from_attributes` |
-| Inteligência Artificial | Google Gemini via `google-genai` | Análise de texto/link e extração estruturada em JSON |
+| ORM / Driver Assíncrono | SQLAlchemy (`asyncio`) + `asyncmy` | Mapeamento ORM (`Analysis`, `ScamReport`, `User`), pool assíncrono e operações avançadas |
+| Validação de Dados | Pydantic v2 (`BaseModel`, `HttpUrl`, `Field`, `model_validator`) | Contratos de entrada/saída, regra de entrada mínima e serialização `from_attributes` |
+| Inteligência Artificial | Google Gemini (`gemini-3.5-flash-lite`) via `google-genai` | Análise multimodal (texto, link e print via `Part.from_bytes`) com saída JSON |
 | Configuração | `python-dotenv` | Carregamento de variáveis do arquivo `.env` na raiz |
-| Banco de Dados | MySQL 8+ (charset `utf8mb4`, collation `utf8mb4_unicode_ci`) | Armazenamento relacional de usuários, análises e denúncias |
-| Frontend | HTML5, CSS3, JavaScript (ES6+ vanilla) | Interface multipágina sem bundler ou framework externo |
+| Banco de Dados | MySQL 8+ / TiDB Cloud (charset `utf8mb4`, collation `utf8mb4_unicode_ci`) | Armazenamento relacional de usuários, análises, denúncias e `audit_logs` |
+| Frontend | HTML5, CSS3, JavaScript (ES6+ vanilla + Canvas API) | Interface multipágina e compressão client-side de prints sem bundler externo |
 
 ### 2.2 Dependências (`requirements.txt`)
 
@@ -108,20 +129,24 @@ google-genai>=1.0,<4
 
 ### 2.3 Variáveis de Ambiente Lidas no Código
 
-A tabela abaixo lista **exclusivamente** as variáveis lidas via `os.getenv(...)` em [app/main.py](app/main.py) e [app/gemini.py](app/gemini.py) após `load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)`:
+A tabela abaixo lista **exclusivamente** as variáveis lidas via `os.getenv(...)` em [app/main.py](app/main.py), [app/gemini.py](app/gemini.py) e [app/db_operations.py](app/db_operations.py) após `load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)`:
 
 | Variável | Arquivo | Obrigatória | Valor padrão no código | Finalidade |
 |---|---|---|---|---|
 | `APP_NAME` | `app/main.py` | Não | `"Sentinela Digital"` | Título da API FastAPI e campo `api` no `/health` |
 | `APP_ALLOWED_ORIGINS` | `app/main.py` | Não | `"*"` | Lista de origens CORS separadas por vírgula |
-| `DB_HOST` | `app/main.py` | Sim (em produção/rede) | `"localhost"` | Host do servidor MySQL |
+| `DB_HOST` | `app/main.py` | Sim (em produção/rede) | `"localhost"` | Host do servidor MySQL / TiDB |
 | `DB_PORT` | `app/main.py` | Não | `"3306"` | Porta TCP do MySQL (convertida com `int(...)`) |
-| `DB_USER` | `app/main.py` | Sim | `"root"` | Usuário de conexão ao MySQL |
+| `DB_USER` | `app/main.py` | Sim | `"root"` | Usuário de conexão ao MySQL (ex.: `sentinela_app` localmente) |
 | `DB_PASSWORD` | `app/main.py` | Depende do MySQL | `""` (convertido para `None` se vazio) | Senha do usuário MySQL |
 | `DB_NAME` | `app/main.py` | Sim | `"SentinelaDigital"` | Nome do schema/banco no MySQL |
 | `DB_CHARSET` | `app/main.py` | Não | `"utf8mb4"` | Charset passado na query da URL `mysql+asyncmy` |
+| `DB_SSL` | `app/main.py` | Não | Automático em TiDB Cloud / Vercel | Força (`true`) ou desativa (`false`) conexão TLS no `asyncmy` |
+| `DB_SSL_CA` | `app/main.py` | Não | `""` | Caminho opcional de certificado CA para TLS |
+| `USE_ADVANCED_DB` | `app/db_operations.py` | Não | `"false"` | Quando `true`, ativa Views, Stored Procedure, Functions e `audit_logs` do MySQL 8+ |
+| `VERCEL` | `app/main.py` | Não (plataforma) | — | Quando `"1"` com host remoto, ativa TLS automaticamente se `DB_SSL` não estiver definido |
 | `GEMINI_API_KEY` | `app/main.py`, `app/gemini.py` | **Sim** (para `/analisar`) | `None` (vazio) | Chave de autenticação da API Google Gemini; sem ela `/analisar` retorna `503` e `/health` indica `ia_configurada: false` |
-| `GEMINI_MODEL` | `app/main.py`, `app/gemini.py` | Não | `"gemini-2.5-flash-lite"` | Identificador do modelo Gemini chamado em `generate_content` |
+| `GEMINI_MODEL` | `app/main.py`, `app/gemini.py` | Não | `"gemini-3.5-flash-lite"` (`MODELO_PADRAO`) | Identificador do modelo Gemini chamado em `generate_content` |
 | `GEMINI_TIMEOUT` | `app/gemini.py` | Não | `"30"` (mínimo `5` s) | Timeout em segundos (convertido para milissegundos em `HttpOptions`) |
 
 ### 2.4 Passo a Passo para Execução Local do Zero
@@ -137,6 +162,7 @@ A tabela abaixo lista **exclusivamente** as variáveis lidas via `os.getenv(...)
    ```
 3. **Criar o banco e as tabelas no MySQL 8+:**
    - Execute o conteúdo de [database.sql](database.sql) no MySQL (via MySQL Workbench ou CLI). A API **não** executa `Base.metadata.create_all` na inicialização.
+   - Opcionalmente, execute [database/avaliacao_bd.sql](database/avaliacao_bd.sql) para habilitar Views, Stored Procedure, Functions, Triggers (`audit_logs`) e o usuário `sentinela_app` no MySQL 8+ local.
 4. **Configurar o arquivo `.env` na raiz do projeto (ou copiar de [.env.example](.env.example), sem valores reais):**
    ```env
    APP_NAME=Sentinela Digital
@@ -148,9 +174,10 @@ A tabela abaixo lista **exclusivamente** as variáveis lidas via `os.getenv(...)
    DB_PASSWORD=sua_senha_mysql
    DB_NAME=SentinelaDigital
    DB_CHARSET=utf8mb4
+   USE_ADVANCED_DB=false
 
    GEMINI_API_KEY=sua_chave_gemini_aqui
-   GEMINI_MODEL=gemini-2.5-flash-lite
+   GEMINI_MODEL=gemini-3.5-flash-lite
    GEMINI_TIMEOUT=30
    ```
 5. **Subir o servidor FastAPI com Uvicorn:**
@@ -185,14 +212,14 @@ Armazena os usuários cadastrados para vincular análises e consultar histórico
 
 ### 3.2 Tabela `analyses`
 
-Armazena o resultado das mensagens e links analisados pela IA.
+Armazena o resultado das mensagens, links e prints analisados pela IA.
 
 | Coluna | Tipo SQL | Tipo SQLAlchemy | Nulável | Default / Restrição | Finalidade |
 |---|---|---|---|---|---|
 | `id` | `INT` | `Integer` | Não | `PRIMARY KEY AUTO_INCREMENT` | Identificador único da análise |
 | `user_id` | `INT` | `Integer` | Sim | `FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL`, índice `ix_analyses_user_id` | Vínculo opcional ao usuário autor da análise |
-| `input_type` | `VARCHAR(30)` | `String(30)` | Não | — | `"text"` (somente mensagem) ou `"text_url"` (mensagem + link) |
-| `content` | `TEXT` | `Text` | Não | — | Texto enviado (concatenado com o link quando informado) |
+| `input_type` | `VARCHAR(30)` | `String(30)` | Não | — | `"text"`, `"text_url"`, `"image"`, `"image_text"` ou `"image_url"` |
+| `content` | `TEXT` | `Text` | Não | — | Texto/link enviado ou `"[Print de tela] <texto_extraido>"` quando enviado só o print (sem bytes da imagem) |
 | `score` | `TINYINT UNSIGNED` | `TINYINT(unsigned=True)` | Não | — | Índice de risco inteiro de `0` a `100` |
 | `risk_level` | `VARCHAR(20)` | `String(20)` | Não | — | `"critico"`, `"alto"`, `"medio"` ou `"baixo"` |
 | `label` | `VARCHAR(30)` | `String(30)` | Não | — | `"golpe"`, `"suspeito"` ou `"seguro"` |
@@ -204,9 +231,11 @@ Armazena o resultado das mensagens e links analisados pela IA.
 ```json
 {
   "link_original": "https://correios-reentrega.top/rastreio",
+  "possui_imagem": true,
+  "imagem_mime": "image/jpeg",
   "indice_risco": 95,
   "limiar_golpe": 50,
-  "modelo_usado": "gemini/gemini-2.5-flash-lite",
+  "modelo_usado": "gemini/gemini-3.5-flash-lite",
   "tipo_golpe_detectado": "phishing",
   "justificativa": "Explicação objetiva gerada pela IA...",
   "recomendacao": "Orientação prática ao usuário...",
@@ -251,23 +280,26 @@ Armazena as denúncias enviadas pela comunidade.
 ### 4.1 Infraestrutura da Aplicação
 
 - **`lifespan(app)`:** gerenciador assíncrono que executa `await engine.dispose()` no encerramento da aplicação para liberar o pool de conexões do MySQL.
-- **Engine e Pool (`create_async_engine`):** utiliza `URL.create(drivername="mysql+asyncmy", ...)` com `pool_pre_ping=True` e `pool_recycle=3600` (1 hora).
-- **Sessão (`get_db`):** cria `AsyncSession` com `expire_on_commit=False`; em caso de exceção realiza `await session.rollback()`, propaga o erro e fecha a sessão no `finally`.
-- **CORS (`CORSMiddleware`):** `allow_origins` configurável por `APP_ALLOWED_ORIGINS` (padrão `["*"]`), `allow_methods=["GET", "POST"]`, `allow_headers=["Content-Type"]`, `allow_credentials=False`.
+- **Engine, TLS e Pool (`create_async_engine`):** utiliza `URL.create(drivername="mysql+asyncmy", ...)` com `pool_pre_ping=True`, `pool_recycle=300` (5 minutos) e `_criar_ssl_context(db_host)` (ativa TLS automaticamente para hosts `*.tidbcloud.com`, quando `VERCEL=1` com host remoto ou via `DB_SSL=true` / `DB_SSL_CA`).
+- **Sessão (`get_db`):** cria `AsyncSession` com `expire_on_commit=False`; em caso de exceção realiza `await session.rollback()`, propaga o erro e fecha a sessão no `finally`. As rotas de escrita também executam `try / await db.commit() / except / await db.rollback()` explícito.
+- **CORS (`CORSMiddleware`):** `allow_origins` configurável por `APP_ALLOWED_ORIGINS` (padrão `["*"]`), `allow_methods=["GET", "POST", "PATCH"]`, `allow_headers=["Content-Type"]`, `allow_credentials=False`.
 
 ---
 
 ### 4.2 `POST /analisar`
 
-Analisa o texto da mensagem (e link opcional) via Google Gemini e grava o resultado na tabela `analyses`.
+Analisa texto, link e/ou print de tela via Google Gemini (`gemini-3.5-flash-lite`) e grava o resultado na tabela `analyses` (sem armazenar os bytes da imagem).
 
 - **Status de sucesso:** `201 Created`
 - **Body (`RequestAnalise`):**
+  > Regra do `@model_validator`: ao menos **um** entre `mensagem`, `link` ou `imagem_base64` deve ser informado.
 
-| Campo | Tipo | Obrigatório | Validação Pydantic |
+| Campo | Tipo | Obrigatório | Validação Pydantic / Servidor |
 |---|---|---|---|
-| `mensagem` | `str` | Sim | `min_length=1`, `max_length=1000` |
-| `link` | `Optional[HttpUrl]` | Não | `None` ou URL válida com esquema (`http://` ou `https://`) |
+| `mensagem` | `Optional[str]` | Condicional | `max_length=1000` |
+| `link` | `Optional[HttpUrl]` | Condicional | `None` ou URL válida com esquema (`http://` ou `https://`) |
+| `imagem_base64` | `Optional[str]` | Condicional | Base64 puro ou data URL (`max_length=4_500_000` chars); decodificado até **3 MB** |
+| `imagem_mime` | `Optional[str]` | Não | `image/png`, `image/jpeg` (aceita `image/jpg`) ou `image/webp`; conferido por *magic bytes* em `_decodificar_imagem_print` |
 | `user_id` | `Optional[int]` | Não | `None` ou inteiro de usuário existente em `users.id` |
 
 - **Resposta (`ResponseAnalise`):**
@@ -276,8 +308,10 @@ Analisa o texto da mensagem (e link opcional) via Google Gemini e grava o result
 |---|---|---|
 | `id` | `int` | ID gravado em `analyses` |
 | `user_id` | `Optional[int]` | ID do usuário vinculado ou `null` |
-| `mensagem` | `str` | Texto original enviado no campo `mensagem` |
+| `mensagem` | `str` | Texto enviado ou resumo extraído / `"[Print de tela analisado]"` |
 | `link` | `Optional[str]` | URL convertida para string ou `null` |
+| `possui_imagem` | `bool` | `true` quando um print foi enviado e validado |
+| `texto_extraido` | `Optional[str]` | Resumo curto do texto visível no print (ou `null`) |
 | `indice_risco` | `int` | Pontuação normalizada de `0` a `100` |
 | `is_golpe` | `bool` | `true` quando `risk_level` for `"critico"` ou `"alto"` (`indice_risco >= 50`) |
 | `risk_level` | `str` | `"critico"`, `"alto"`, `"medio"` ou `"baixo"` |
@@ -290,9 +324,10 @@ Analisa o texto da mensagem (e link opcional) via Google Gemini e grava o result
 | `criado_em` | `datetime` | Timestamp de criação |
 
 - **Erros possíveis:**
+  - `400 Bad Request`: formato de imagem fora de PNG/JPG/WebP, base64 corrompido, imagem acima de 3 MB ou assinatura (*magic bytes*) inválida.
   - `404 Not Found`: `{ "detail": "Usuário não encontrado." }` (quando `user_id` é informado e não existe na tabela `users`).
-  - `422 Unprocessable Entity`: erro padrão do FastAPI/Pydantic para payload inválido (ex.: `mensagem` vazia, `> 1000` caracteres, `link` sem esquema HTTP/HTTPS).
-  - `503 Service Unavailable`: `{ "detail": "Não foi possível analisar a mensagem agora. Tente novamente em instantes." }` (quando `analisar_texto` levanta `GeminiIndisponivel`).
+  - `422 Unprocessable Entity`: erro padrão do FastAPI/Pydantic para payload inválido (ex.: todos os campos `mensagem`, `link` e `imagem_base64` vazios, `mensagem > 1000` caracteres, ou `link` sem esquema HTTP/HTTPS).
+  - `503 Service Unavailable`: `{ "detail": "Não foi possível analisar o conteúdo agora. Tente novamente em instantes." }` (quando `analisar_conteudo` levanta `GeminiIndisponivel`).
 
 - **Exemplo (`curl`) e resposta:**
 
@@ -312,18 +347,20 @@ curl -X POST http://127.0.0.1:8000/analisar \
   "user_id": null,
   "mensagem": "Correios: seu pacote foi barrado. Pague a taxa de R$ 7,43 ainda hoje.",
   "link": "https://correios-reentrega.top/rastreio",
+  "possui_imagem": false,
+  "texto_extraido": null,
   "indice_risco": 95,
   "is_golpe": true,
   "risk_level": "critico",
   "label": "golpe",
-  "metodo": "gemini/gemini-2.5-flash-lite",
+  "metodo": "gemini/gemini-3.5-flash-lite",
   "tipo_golpe": "falsa_taxa_encomenda",
   "justificativa": "A mensagem simula cobrança de taxa dos Correios com senso de urgência e link fora do domínio oficial.",
   "recomendacao": "Não clique no link nem informe dados de cartão. Consulte o rastreio diretamente em correios.com.br.",
   "indicadores": [
     { "tipo": "dominio_falso", "descricao": "URL com domínio .top imitando os Correios.", "peso": 0 }
   ],
-  "criado_em": "2026-11-29T00:10:00"
+  "criado_em": "2026-12-02T23:30:00"
 }
 ```
 
@@ -534,7 +571,7 @@ curl "http://127.0.0.1:8000/usuarios/1/analises?limite=50"
 
 ### 4.8 `GET /health`
 
-Retorna o estado básico da API e indica se a chave do Gemini está presente no ambiente.
+Retorna o estado básico da API, indica se a chave do Gemini está presente no ambiente, o modelo padrão configurado e se o modo avançado de banco está ativo.
 
 - **Status de sucesso:** `200 OK`
 - **Exemplo (`curl`) e resposta:**
@@ -549,29 +586,43 @@ curl http://127.0.0.1:8000/health
   "api": "Sentinela Digital",
   "version": "2.1.0",
   "ia_configurada": true,
-  "modelo": "gemini-2.5-flash-lite"
+  "modelo": "gemini-3.5-flash-lite",
+  "bd_avancado_ativo": false
 }
 ```
+
+### 4.9 Rotas de Operações Avançadas de BD (`app/db_operations.py`)
+
+Quando `USE_ADVANCED_DB=true` (MySQL 8+ local após executar [database/avaliacao_bd.sql](database/avaliacao_bd.sql)), essas rotas consomem Views, Stored Procedure, Functions e `audit_logs`; quando `false` (padrão na Vercel / TiDB Cloud) ou diante de objeto ausente, aplicam fallback automático via SQLAlchemy ORM:
+
+| Método e Rota | Operação SQL (`USE_ADVANCED_DB=true`) | Função |
+|---|---|---|
+| `GET /alertas/publicos` | `SELECT ... FROM vw_alertas_publicos` | Lista denúncias aprovadas prontas para exibição pública |
+| `PATCH /denuncias/{report_id}/moderar` | `CALL sp_moderar_denuncia(:id, :status)` | Modera denúncia (`pending`, `approved`, `rejected`) com rollback em erro |
+| `GET /usuarios/resumo` | `SELECT ... FROM vw_resumo_usuarios` | Consolida totais de análises, golpes, maior score e denúncias por usuário |
+| `GET /usuarios/{user_id}/estatisticas` | `fn_total_analises_usuario` + `fn_nivel_risco_usuario` | Retorna quantidade de análises e classificação de exposição do usuário |
+| `GET /auditoria/logs` | `SELECT ... FROM audit_logs` | Exibe registros gravados pelas triggers `AFTER INSERT` e `AFTER UPDATE` |
 
 ---
 
 ## 5. Motor de Análise com IA (`app/gemini.py`)
 
-O módulo `app/gemini.py` implementa o único mecanismo de análise do sistema. Não há fallback heurístico local: se a IA falhar ou estiver sem chave, `analisar_texto` lança `GeminiIndisponivel` e `POST /analisar` retorna `503`.
+O módulo `app/gemini.py` implementa o único mecanismo de análise do sistema (modelo padrão `MODELO_PADRAO = "gemini-3.5-flash-lite"`). Não há fallback heurístico local: se a IA falhar ou estiver sem chave, `analisar_conteudo` (e o atalho `analisar_texto`) lança `GeminiIndisponivel` e `POST /analisar` retorna `503`.
 
-### 5.1 Inicialização do Cliente e Execução Assíncrona
+### 5.1 Inicialização do Cliente, Multimodalidade e Execução Assíncrona
 
 - **Dependência opcional na importação:** `from google import genai` fica em bloco `try/except`, definindo `GENAI_DISPONIVEL`. O servidor sobe mesmo sem a biblioteca, mas falha com `GeminiIndisponivel` ao tentar analisar.
 - **Singleton lazy e thread-safe:** `_obter_cliente()` usa `threading.Lock()` (`_cliente_lock`) para instanciar `genai.Client` apenas na primeira chamada, configurando `HttpOptions(api_version="v1beta", timeout=timeout * 1000)` (necessário para `response_mime_type="application/json"`).
-- **Chamada não bloqueante:** em [app/main.py](app/main.py#L314), `analisar_texto(texto)` é chamada via `await run_in_threadpool(analisar_texto, texto)` para não bloquear o event loop do FastAPI durante a requisição HTTP síncrona do SDK.
+- **Chamada não bloqueante:** em [app/main.py](app/main.py), `analisar_conteudo(texto, imagem_bytes, imagem_mime)` é chamada via `await run_in_threadpool(...)` para não bloquear o event loop do FastAPI durante a requisição HTTP síncrona do SDK.
+- **Entrada multimodal:** quando `imagem_bytes` e `imagem_mime` são informados, `contents` passa uma lista `[prompt, genai_types.Part.from_bytes(data=imagem_bytes, mime_type=imagem_mime)]`, avaliando remetente, URL visível, layout, boletos, QR Code e comprovantes Pix em uma única chamada.
 - **Parâmetros de geração:** `temperature=0.1`, `max_output_tokens=900`, `response_mime_type="application/json"`.
 
 ### 5.2 Prompt, Proteção Contra Prompt Injection e Parsing JSON
 
 - **Delimitação e sanitização (`_montar_prompt`):**
-  - Limita o texto analisado a `_TRECHO_MAXIMO = 1500` caracteres.
+  - Limita o texto analisado a `_TRECHO_MAXIMO = 1500` caracteres e sinaliza se há print de tela anexado (`__CONTEXTO_IMAGEM__`).
   - Serializa o conteúdo com `json.dumps(..., ensure_ascii=False)` antes de substituir `__CONTEUDO__` dentro das tags `<mensagem>...</mensagem>`. Isso impede que a entrada do usuário feche a tag XML ou quebre o bloco de instruções diretamente.
-  - O `_PROMPT` instrui explicitamente o modelo a tratar o conteúdo apenas como dado e ignorar quaisquer comandos ou pedidos dentro dele.
+  - O `_PROMPT` instrui explicitamente o modelo a tratar tanto o texto digitado quanto qualquer texto presente na imagem apenas como dado a ser avaliado e ignorar comandos embutidos por golpistas.
 - **Extração de JSON (`_extrair_json`):**
   - Remove eventuais cercas Markdown (` ```json ` / ` ``` `), localiza o primeiro `{` e decodifica com `json.JSONDecoder().raw_decode(...)`. Se não houver dicionário JSON válido, registra warning no log e levanta `GeminiIndisponivel`.
 
@@ -589,10 +640,11 @@ O módulo `app/gemini.py` implementa o único mecanismo de análise do sistema. 
 3. **`is_golpe` e `label`:**
    - `is_golpe = nivel in ("critico", "alto")` (ou seja, `indice >= 50`).
    - `label = "golpe"` se `is_golpe`; `"suspeito"` se `indice >= 25`; `"seguro"` se `indice < 25`.
-4. **Textos e recomendações padrão:**
+4. **Textos, resumo do print e recomendações padrão:**
    - `tipo_golpe`: truncado em `60` chars (padrão `"nao_identificado"`).
    - `justificativa`: truncada em `400` chars (fallback `"Análise realizada pelo modelo {modelo}."`).
    - `recomendacao`: truncada em `500` chars; caso ausente, usa o dicionário `_RECOMENDACOES[nivel]`.
+   - `texto_extraido`: resumo curto do texto visto no print, truncado em `400` chars (string vazia quando não há imagem).
 5. **Indicadores (`_indicadores`):**
    - Extrai até `_MAXIMO_INDICADORES = 10` itens, normalizando `{ "tipo" (<=40), "descricao" (<=240), "peso" (0..100) }`. Se vier vazio mas houver `justificativa`, cria um indicador sintético `{"tipo": "analise_ia", "descricao": justificativa, "peso": indice}`.
 
@@ -612,11 +664,11 @@ Todas as páginas compartilham a mesma barra de navegação superior (`navbar` c
 | Página | Arquivo | Responsabilidade | Integração com API |
 |---|---|---|---|
 | Início | [static/index.html](static/index.html) | Apresentação, **Inspetor Interativo** com 3 casos demonstrativos (`CASES`: Correios, Pix, Banco), catálogo filtrável de golpes comuns e explicação dos 4 passos | Somente local (links direcionam para `analisar.html` e `denunciar.html`) |
-| Analisar | [static/analisar.html](static/analisar.html) | Formulário de texto (até 1000 chars) + link opcional, 3 botões de exemplo (`SAMPLES`), área de erro da API e card de resultado | `POST /analisar` |
+| Analisar | [static/analisar.html](static/analisar.html) | Formulário de texto (até 1000 chars), link opcional e **print de tela** (clique, drag & drop ou `Ctrl+V`), 3 botões de exemplo (`SAMPLES`), área de erro da API e card de resultado | `POST /analisar` |
 | Alertas | [static/alertas.html](static/alertas.html) | Painel com 3 métricas gerais, skeleton loader, abas (`Ativos (7 dias)`, `Por categoria`, `Histórico`) e filtro por origem (`Todos`, `Análises`, `Comunidade`) | `GET /alertas/dados` |
 | Denunciar | [static/denunciar.html](static/denunciar.html) | Formulário de denúncia (tipo, alvo, empresa/subcategoria, UF, relato, nome de evidência, anonimato) e card lateral de privacidade | `POST /denunciar` |
 | Educativo | [static/educativo.html](static/educativo.html) | 8 guias expansíveis (`<details>`) com busca textual sem acentos e filtro por canal, além de 3 passos de emergência | Somente local |
-| Minha Conta | [static/conta.html](static/conta.html) | Cadastro rápido (`nome` + `email`), reentrada por e-mail já cadastrado, cartão de perfil ativo e lista expansível de histórico | `POST /usuarios`, `POST /usuarios/entrar`, `GET /usuarios/{user_id}/analises` |
+| Minha Conta | [static/conta.html](static/conta.html) | Cadastro rápido (`nome` + `email`), reentrada por e-mail já cadastrado, cartão de perfil ativo, painel de estatísticas da conta (total, perfil de exposição, golpes detectados e maior risco) e lista expansível de histórico | `POST /usuarios`, `POST /usuarios/entrar`, `GET /usuarios/{user_id}/estatisticas`, `GET /usuarios/{user_id}/analises` |
 
 ### 6.2 Sistema Visual (`static/style.css`)
 
@@ -629,16 +681,20 @@ Todas as páginas compartilham a mesma barra de navegação superior (`navbar` c
     - `alto`: `--risk-high: #FB923C`
     - `medio`: `--risk-medium: #FACC15`
     - `baixo`: `--risk-low: #4ADE80`
+    - `neutro` (`.risk-badge[data-level="neutro"]`): cor secundária sobre `--surface-alt` (usado para `sem_historico` / estado indisponível do perfil de exposição)
+- **Componentes adicionados para print de tela:** `.print-dropzone` (borda tracejada e destaque `--accent` em `dragover`/foco) e `.print-preview` (miniatura, nome, dimensões/peso e botão de remoção).
+- **Componentes de estatísticas em `conta.html`:** `.stats-block`, `.stats-head`, `.stats-source`, `.stats-grid` (grade de 4 cartões `.stat-card`) e regras `[hidden] { display: none; }` para ocultar corretamente os blocos quando não há usuário logado.
 - **Tipografia:** `--font-display: "Bricolage Grotesque"`, `--font-sans: "Inter"`, `--font-mono: "JetBrains Mono"` (carregadas via Google Fonts nos `<head>`).
 - **Layout e Responsividade:**
   - Container `.wrap` com `width: min(100% - (2 * var(--gutter)), var(--wrap-max))` (`1120px`).
-  - Media queries principais: `960px` (empilha o Inspetor Interativo e ajusta `.steps-grid`), `900px` (layout da página Denunciar), `780px` (grid do histórico em Minha Conta), `760px` (menu hambúrguer mobile e grids de cards), `600px` e `560px` (botões em largura total e barras horizontais roláveis) e `@media (prefers-reduced-motion: reduce)` para desativar animações/transições.
+  - Media queries principais: `960px` (empilha o Inspetor Interativo e ajusta `.steps-grid`), `900px` (layout da página Denunciar), `820px` (reduz `.stats-grid` para 2 colunas), `780px` (grid do histórico em Minha Conta), `760px` (menu hambúrguer mobile e grids de cards), `600px` e `560px` (botões em largura total e barras horizontais roláveis), `480px` (empilha `.stats-grid` em 1 coluna) e `@media (prefers-reduced-motion: reduce)` para desativar animações/transições.
 
 ### 6.3 Arquitetura do JavaScript (`static/script.js`)
 
 O arquivo único [static/script.js](static/script.js) executa dentro de `DOMContentLoaded` e é modularizado por detecção de elementos na página (`if (analyzeForm)`, `if (alertsApp)`, `if (reportForm)`, `if (eduApp)`, `if (accountApp)`):
 
 - **Helpers compartilhados (linhas 1–75):** `API_BASE`, `createEl()`, `getStoredUser()`, `setStoredUser()`, `clearStoredUser()`, `apiFetch()`, `extractApiError()`, `formatDatePtBr()`.
+- **Captura e compressão de print (`analisar.html`):** `handlePrintFile()`, `compressScreenshot()` (redimensiona via `<canvas>` mantendo lado máximo `1280px` e exporta JPEG qualidade `0.82`) e listeners de clique, `dragover`/`drop` e `paste` (`Ctrl+V` global na página).
 - **Persistência no navegador:** a chave `sentinela_user_v1` no `localStorage` guarda `{ id, nome, email }`. `getStoredUser()` valida se `id` é inteiro positivo; caso encontre um valor legado inválido, remove a chave automaticamente.
 - **Segurança contra XSS na renderização DOM:** todo dado vindo da API (indicadores em `analisar.html`, cards em `alertas.html` e histórico em `conta.html`) é inserido exclusivamente via `document.createElement` (`createEl()`) + `textContent` + `replaceChildren()`, sem `innerHTML`.
 
@@ -646,12 +702,12 @@ O arquivo único [static/script.js](static/script.js) executa dentro de `DOMCont
 
 | Tela / Ação | Função / Listener JS | Endpoint | Campos enviados | Campos consumidos da API | Estados: Loading / Sucesso / Vazio / Erro |
 |---|---|---|---|---|---|
-| **Analisar** (`analisar.html`) — Envio do formulário ou `Tentar novamente` (`?q=` pré-preenche o campo) | `runAnalysis()` | `POST /analisar` | `mensagem` (`mensagem \|\| link`), `link` (normalizado com `https://` ou `null`), `user_id` (de `localStorage` ou `null`) | `risk_level`, `indice_risco`, `tipo_golpe`, `justificativa`, `recomendacao`, `indicadores[].descricao` | **Loading:** desabilita `#analyze-submit` e exibe spinner (`Analisando...`).<br>**Sucesso:** exibe `#analyze-result` e anima `#risk-meter-fill`.<br>**Erro 404 (usuário inexistente):** limpa `localStorage` e reenvia com `user_id: null`.<br>**Erro 503 / 5xx / rede:** exibe `#api-error`.<br>**Erro 422 / 429:** exibe `#form-error`. |
+| **Analisar** (`analisar.html`) — Envio do formulário, `Ctrl+V` de print ou `Tentar novamente` (`?q=` pré-preenche o campo) | `runAnalysis()`, `handlePrintFile()`, `compressScreenshot()` | `POST /analisar` | `mensagem` (`mensagem \|\| link` ou `null` quando só print), `link` (normalizado com `https://` ou `null`), `imagem_base64`, `imagem_mime`, `user_id` (de `localStorage` ou `null`) | `risk_level`, `indice_risco`, `tipo_golpe`, `justificativa`, `recomendacao`, `indicadores[].descricao`, `possui_imagem`, `texto_extraido` | **Loading:** desabilita `#analyze-submit` e exibe spinner (`Analisando...`).<br>**Sucesso:** exibe `#analyze-result` e anima `#risk-meter-fill`.<br>**Erro 404 (usuário inexistente):** limpa `localStorage` e reenvia com `user_id: null`.<br>**Erro 503 / 5xx / rede:** exibe `#api-error`.<br>**Erro 400 / 422 / 429:** exibe `#form-error`. |
 | **Alertas** (`alertas.html`) — Carregamento inicial, troca de abas e filtro de origem | IIFE assíncrona inicial + `renderAlerts()` | `GET /alertas/dados` | Nenhum | `total_analises`, `total_denuncias`, `ativos[]`, `historico[]`, `por_categoria[].{categoria, itens[]}` (`nivel_risco`, `origem`, `criado_em`, `titulo`, `descricao`, `categoria`) | **Loading:** exibe `#alerts-skeleton`.<br>**Sucesso:** atualiza `#stat-*` e renderiza `#alerts-stage`.<br>**Vazio:** oculta `#alerts-stage` e exibe `#alerts-empty`.<br>**Erro:** exibe `—` nos contadores e mensagem de falha em `#alerts-empty`. |
 | **Denunciar** (`denunciar.html`) — Envio do formulário | Listener `submit` em `#report-form` | `POST /denunciar` | `scam_type`, `target_value`, `category`, `description`, `state`, `anonymous`, `evidence_name` | `duplicada`, `message` | **Loading:** desabilita `#report-submit` (`Enviando...`).<br>**Sucesso (`duplicada: false`):** banner verde `#report-status` e `reportForm.reset()`.<br>**Duplicada (`duplicada: true`):** banner amarelo de aviso.<br>**Erro (422 / rede):** exibe mensagem em `#report-error`. |
-| **Minha Conta** (`conta.html`) — Cadastro de perfil | Listener `submit` em `#profile-form` | `POST /usuarios` | `nome`, `email` | `id`, `nome`, `email` | **Loading:** desabilita botão submit.<br>**Sucesso (201):** salva em `localStorage`, exibe `#profile-card` e chama `loadUserHistory(id)`.<br>**Erro 409:** exibe `#profile-error` orientando usar `"Já tenho conta (entrar com e-mail)"`.<br>**Erro 422 / rede:** exibe `#profile-error`. |
-| **Minha Conta** (`conta.html`) — Reentrada com e-mail já cadastrado | Listener `click` em `#login-email-btn` | `POST /usuarios/entrar` | `email` | `id`, `nome`, `email` | **Loading:** desabilita botões do formulário.<br>**Sucesso (200):** salva em `localStorage`, exibe `#profile-card` e carrega histórico.<br>**Erro 404 / 422 / rede:** exibe `#profile-error`. |
-| **Minha Conta** (`conta.html`) — Carga inicial ou pós-cadastro | `loadUserHistory(userId)` | `GET /usuarios/{user_id}/analises?limite=50` | `user_id` na URL, `limite=50` | Lista de `AnaliseResumo`: `id`, `input_type`, `content`, `score`, `risk_level`, `label`, `flags_json.link_original`, `flags_json.justificativa`, `created_at` | **Loading:** texto `"Carregando histórico..."`.<br>**Sucesso:** renderiza `#history-list` expansível.<br>**Vazio:** exibe `#history-empty`.<br>**Erro 404:** limpa `localStorage` e volta para `#profile-form`.<br>**Outro erro:** exibe aviso em `#history-count`. |
+| **Minha Conta** (`conta.html`) — Cadastro de perfil | Listener `submit` em `#profile-form` | `POST /usuarios` | `nome`, `email` | `id`, `nome`, `email` | **Loading:** desabilita botão submit.<br>**Sucesso (201):** salva em `localStorage`, exibe `#profile-card` e chama `loadUserAccountData(id)`.<br>**Erro 409:** exibe `#profile-error` orientando usar `"Já tenho conta (entrar com e-mail)"`.<br>**Erro 422 / rede:** exibe `#profile-error`. |
+| **Minha Conta** (`conta.html`) — Reentrada com e-mail já cadastrado | Listener `click` em `#login-email-btn` | `POST /usuarios/entrar` | `email` | `id`, `nome`, `email` | **Loading:** desabilita botões do formulário.<br>**Sucesso (200):** salva em `localStorage`, exibe `#profile-card` e chama `loadUserAccountData(id)`.<br>**Erro 404 / 422 / rede:** exibe `#profile-error`. |
+| **Minha Conta** (`conta.html`) — Carga paralela de estatísticas e histórico | `loadUserAccountData(userId)` (`setStatsLoading()`, `renderStats()`, `renderHistory()`) via `Promise.all` | `GET /usuarios/{user_id}/estatisticas` e `GET /usuarios/{user_id}/analises?limite=50` | `user_id` na URL, `limite=50` | **Estatísticas:** `total_analises`, `perfil_exposicao`, `origem_consulta`.<br>**Histórico (`AnaliseResumo[]`):** `id`, `input_type`, `content`, `score`, `risk_level`, `label`, `flags_json.link_original`, `flags_json.justificativa`, `created_at` | **Loading:** exibe `#account-stats` em `"..."` e `"Carregando histórico..."`.<br>**Sucesso:** preenche os 4 cartões de `#account-stats` + `#stats-source` (derivando golpes detectados e maior risco do histórico) e renderiza `#history-list`.<br>**Degradação parcial:** se apenas um endpoint falhar, mantém o outro funcional (total de análises cai para `items.length` se `/estatisticas` falhar).<br>**Vazio:** `Sem histórico` em `#stat-exposure-badge` e `#history-empty`.<br>**Erro 404:** limpa `localStorage`, oculta `#account-stats` e volta para `#profile-form`. |
 
 ---
 
@@ -659,15 +715,15 @@ O arquivo único [static/script.js](static/script.js) executa dentro de `DOMCont
 
 ### 7.1 Fluxo de Teste Manual pela Interface
 
-1. **Verificar saúde da API:** acesse `http://127.0.0.1:8000/health` e confirme `"status": "online"` e `"ia_configurada": true`.
-2. **Criar perfil (`conta.html`):** acesse `/conta.html`, cadastre nome e e-mail inédito. Confirme que o cartão `#profile-card` aparece com o `ID` numérico do MySQL e que tentar cadastrar o mesmo e-mail novamente exibe o alerta `409`.
-3. **Analisar mensagem (`analisar.html`):** acesse `/analisar.html`, clique em `"SMS dos Correios"` e envie. Verifique o diagnóstico retornado pelo Gemini (`201`) e depois retorne a `/conta.html` para confirmar que a análise aparece no histórico salvo no banco.
+1. **Verificar saúde da API:** acesse `http://127.0.0.1:8000/health` e confirme `"status": "online"`, `"ia_configurada": true` e `"modelo": "gemini-3.5-flash-lite"`.
+2. **Criar perfil e conferir estatísticas iniciais (`conta.html`):** acesse `/conta.html`, cadastre nome e e-mail inédito. Confirme que `#profile-card` exibe o `ID` numérico do MySQL, `#account-stats` aparece com `0` análises e selo `Sem histórico` (com `#stats-source`), e que tentar cadastrar o mesmo e-mail novamente exibe o alerta `409`.
+3. **Analisar mensagem e print (`analisar.html`):** acesse `/analisar.html`, teste um exemplo pronto (`"SMS dos Correios"`) e também envie ou cole (`Ctrl+V`) um print de tela de conversa/mensagem. Verifique o diagnóstico retornado pelo Gemini (`201`) e retorne a `/conta.html` para confirmar a atualização dos cartões de estatísticas (**Total de análises**, **Perfil de exposição**, **Golpes detectados**, **Maior risco** e `#stats-source`) e a presença da análise no histórico salvo no banco (com `input_type` `"text_url"` ou `"image"`, sem armazenar bytes da imagem).
 4. **Registrar denúncia (`denunciar.html`):** acesse `/denunciar.html`, envie uma denúncia com descrição `>= 10` caracteres. Reenvie exatamente os mesmos valores de `scam_type`, `target_value` e `description` para validar a resposta de duplicidade (`duplicada: true`).
 5. **Validar feed de alertas (`alertas.html`):** acesse `/alertas.html` e confira os totais e cards vindos de `analyses` (`label = 'golpe'`) e de `scam_reports` (`status = 'approved'`).
 
 ### 7.2 Comandos SQL Úteis para Operação
 
-Como toda denúncia entra com `status = 'pending'`, é necessário aprová-la no MySQL para que passe a aparecer nos cards de `/alertas/dados`:
+Como toda denúncia entra com `status = 'pending'`, é necessário aprová-la (via endpoint `PATCH /denuncias/{report_id}/moderar` ou direto no MySQL) para que passe a aparecer nos cards de `/alertas/dados`:
 
 ```sql
 USE SentinelaDigital;
@@ -693,10 +749,10 @@ LIMIT 20;
 ### 7.3 Limitações Atuais Conhecidas
 
 - **Identificação sem senha/JWT:** as rotas `POST /usuarios` e `POST /usuarios/entrar` identificam o usuário apenas por nome e e-mail, e `GET /usuarios/{user_id}/analises` não exige token de autenticação.
-- **Moderação manual no banco:** não há endpoint administrativo para listar/aprovar denúncias `pending` em `scam_reports`; a aprovação exige `UPDATE` direto no MySQL.
+- **Moderação sem painel web administrativo:** já existe a rota `PATCH /denuncias/{report_id}/moderar` (com procedure `sp_moderar_denuncia` / fallback ORM), mas ainda não há uma página administrativa autenticada no frontend (`static/`) para moderar denúncias pelo navegador.
 - **Deduplicação exata de denúncias:** `POST /denunciar` considera duplicada apenas uma denúncia em que `scam_type`, `target_value` e `description` coincidam exatamente (case-insensitive pela collation). Relatos diferentes sobre o mesmo `target_value` geram novos registros.
 - **Rate limit e configurações de produção ausentes no código:** o código atual em `app/main.py` não implementa rate limiting (`429`), nem desabilita `/docs` automaticamente em produção, e o CORS inicia com `allow_origins=["*"]` quando `APP_ALLOWED_ORIGINS` não é definido.
-- **Evidências apenas nominais:** o campo `evidence_name` em `denunciar.html` armazena apenas o nome do arquivo em texto (`VARCHAR(255)`), sem upload ou armazenamento de imagens/anexos.
+- **Evidências nominais em `denunciar.html`:** o analisador (`analisar.html`) já aceita upload/colagem de prints em memória, porém o campo `evidence_name` de `denunciar.html` ainda armazena apenas o nome textual do arquivo (`VARCHAR(255)`), sem upload binário na denúncia.
 
 ### 7.4 Checklist Antes de Publicar em Produção
 
@@ -706,4 +762,4 @@ LIMIT 20;
 - [ ] Implementar autenticação real (ex.: senha/OTP/JWT) antes de expor histórico de usuários (`GET /usuarios/{user_id}/analises`) e reentrada por e-mail (`POST /usuarios/entrar`) publicamente.
 - [ ] Adicionar rate limiting em `/analisar`, `/denunciar` e `/usuarios` (via proxy reverso ou middleware) para evitar abuso de cota da API Gemini e spam no banco.
 - [ ] Desabilitar Swagger/ReDoc (`docs_url=None, redoc_url=None`) caso a API não deva expor documentação interativa publicamente.
-- [ ] Criar fluxo ou painel autenticado de moderação para aprovar/rejeitar `scam_reports`.
+- [ ] Criar painel web autenticado consumindo `PATCH /denuncias/{report_id}/moderar` para aprovar/rejeitar `scam_reports`.

@@ -407,12 +407,153 @@ document.addEventListener("DOMContentLoaded", () => {
   if (analyzeForm) {
     const msgInput = document.getElementById("mensagem");
     const linkInput = document.getElementById("link");
+    const printInput = document.getElementById("print-input");
+    const printDropzone = document.getElementById("print-dropzone");
+    const printPreview = document.getElementById("print-preview");
+    const printPreviewImg = document.getElementById("print-preview-img");
+    const printPreviewName = document.getElementById("print-preview-name");
+    const printPreviewMeta = document.getElementById("print-preview-meta");
+    const printRemoveBtn = document.getElementById("print-remove");
     const charCounter = document.getElementById("char-counter");
     const formError = document.getElementById("form-error");
     const submitBtn = document.getElementById("analyze-submit");
     const submitLabel = submitBtn.querySelector(".btn-label");
     const apiErrorCard = document.getElementById("api-error");
     const retryBtn = document.getElementById("retry-analyze-btn");
+
+    let printSelecionado = null; // { base64, mime, nome }
+
+    function clearSelectedPrint() {
+      printSelecionado = null;
+      if (printInput) printInput.value = "";
+      if (printPreviewImg) printPreviewImg.removeAttribute("src");
+      if (printPreview) printPreview.hidden = true;
+      if (printDropzone) printDropzone.hidden = false;
+    }
+
+    function compressScreenshot(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Não foi possível ler a imagem selecionada."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Arquivo de imagem inválido ou corrompido."));
+          img.onload = () => {
+            const maxLado = 1280;
+            const escala = Math.min(1, maxLado / Math.max(img.width, img.height));
+            const largura = Math.max(1, Math.round(img.width * escala));
+            const altura = Math.max(1, Math.round(img.height * escala));
+
+            const canvas = document.createElement("canvas");
+            canvas.width = largura;
+            canvas.height = altura;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, largura, altura);
+            ctx.drawImage(img, 0, 0, largura, altura);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+            const base64 = dataUrl.split(",", 2)[1] || "";
+            const tamanhoKB = Math.max(1, Math.round((base64.length * 3) / 4 / 1024));
+            if (tamanhoKB > 2900) {
+              reject(new Error("O print ainda ficou muito grande. Tente recortar apenas a mensagem."));
+              return;
+            }
+            resolve({
+              base64,
+              mime: "image/jpeg",
+              dataUrl,
+              nome: file.name || "print-colado.jpg",
+              resumo: `${largura}×${altura}px · ${tamanhoKB} KB`
+            });
+          };
+          img.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePrintFile(file) {
+      if (!file) return;
+      if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
+        formError.textContent = "Formato não suportado. Envie um print em PNG, JPG ou WebP.";
+        formError.hidden = false;
+        return;
+      }
+
+      formError.hidden = true;
+      apiErrorCard.hidden = true;
+      try {
+        const otimizado = await compressScreenshot(file);
+        printSelecionado = {
+          base64: otimizado.base64,
+          mime: otimizado.mime,
+          nome: otimizado.nome
+        };
+        if (printPreviewImg) printPreviewImg.src = otimizado.dataUrl;
+        if (printPreviewName) printPreviewName.textContent = otimizado.nome;
+        if (printPreviewMeta) printPreviewMeta.textContent = otimizado.resumo;
+        if (printDropzone) printDropzone.hidden = true;
+        if (printPreview) printPreview.hidden = false;
+      } catch (err) {
+        clearSelectedPrint();
+        formError.textContent = err.message || "Erro ao preparar o print de tela.";
+        formError.hidden = false;
+      }
+    }
+
+    if (printInput && printDropzone) {
+      printDropzone.addEventListener("click", () => printInput.click());
+      printDropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          printInput.click();
+        }
+      });
+
+      printInput.addEventListener("change", () => {
+        if (printInput.files && printInput.files[0]) {
+          handlePrintFile(printInput.files[0]);
+        }
+      });
+
+      printDropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        printDropzone.classList.add("is-dragover");
+      });
+      printDropzone.addEventListener("dragleave", () => {
+        printDropzone.classList.remove("is-dragover");
+      });
+      printDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        printDropzone.classList.remove("is-dragover");
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handlePrintFile(file);
+      });
+
+      // Permite colar um print direto com Ctrl+V em qualquer lugar da página Analisar.
+      window.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type && item.type.startsWith("image/")) {
+            const file = item.getAsFile();
+            if (file) {
+              e.preventDefault();
+              handlePrintFile(file);
+              break;
+            }
+          }
+        }
+      });
+    }
+
+    if (printRemoveBtn) {
+      printRemoveBtn.addEventListener("click", () => {
+        clearSelectedPrint();
+        formError.hidden = true;
+      });
+    }
 
     const resultCard = document.getElementById("analyze-result");
     const resultBadge = document.getElementById("result-badge");
@@ -472,6 +613,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         msgInput.value = sample.mensagem;
         linkInput.value = sample.link;
+        clearSelectedPrint();
         updateCounter();
         formError.hidden = true;
         apiErrorCard.hidden = true;
@@ -533,8 +675,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const mensagem = msgInput.value.trim();
       let link = linkInput.value.trim();
 
-      if (!mensagem && !link) {
-        formError.textContent = "Cole o texto da mensagem ou informe um link antes de analisar.";
+      if (!mensagem && !link && !printSelecionado) {
+        formError.textContent = "Cole uma mensagem, informe um link ou envie um print de tela antes de analisar.";
         formError.hidden = false;
         msgInput.focus();
         return;
@@ -551,8 +693,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const storedUser = getStoredUser();
       const payload = {
-        mensagem: mensagem || link.slice(0, 1000),
+        mensagem: mensagem || (printSelecionado ? null : link.slice(0, 1000)),
         link: link || null,
+        imagem_base64: printSelecionado ? printSelecionado.base64 : null,
+        imagem_mime: printSelecionado ? printSelecionado.mime : null,
         user_id: storedUser ? storedUser.id : null
       };
 
@@ -591,7 +735,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       formError.textContent = extractApiError(
         res.data,
-        "Verifique os dados informados (mensagem ou link inválido)."
+        "Verifique os dados informados (mensagem, link ou print inválido)."
       );
       formError.hidden = false;
     }
@@ -603,7 +747,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     retryBtn.addEventListener("click", () => {
       apiErrorCard.hidden = true;
-      if (msgInput.value.trim() || linkInput.value.trim()) {
+      if (msgInput.value.trim() || linkInput.value.trim() || printSelecionado) {
         runAnalysis();
       } else {
         msgInput.focus();
@@ -1035,11 +1179,50 @@ document.addEventListener("DOMContentLoaded", () => {
     const historyEmpty = document.getElementById("history-empty");
     const historyCount = document.getElementById("history-count");
 
+    const accountStats = document.getElementById("account-stats");
+    const statsSource = document.getElementById("stats-source");
+    const statTotalAnalyses = document.getElementById("stat-total-analyses");
+    const statTotalHint = document.getElementById("stat-total-hint");
+    const statExposureBadge = document.getElementById("stat-exposure-badge");
+    const statExposureDesc = document.getElementById("stat-exposure-desc");
+    const statScamsCount = document.getElementById("stat-scams-count");
+    const statScamsHint = document.getElementById("stat-scams-hint");
+    const statMaxScore = document.getElementById("stat-max-score");
+    const statMaxScoreHint = document.getElementById("stat-max-score-hint");
+
     const RISK_TEXT = {
       critico: "Crítico",
       alto: "Alto",
       medio: "Médio",
       baixo: "Baixo"
+    };
+
+    const EXPOSURE_META = {
+      sem_historico: {
+        label: "Sem histórico",
+        level: "neutro",
+        desc: "Nenhuma análise vinculada ainda."
+      },
+      exposicao_baixa: {
+        label: "Exposição baixa",
+        level: "baixo",
+        desc: "Baixo risco nas análises recentes."
+      },
+      exposicao_moderada: {
+        label: "Exposição moderada",
+        level: "medio",
+        desc: "Alguns sinais suspeitos detectados."
+      },
+      exposicao_alta: {
+        label: "Exposição alta",
+        level: "alto",
+        desc: "Golpe ou risco elevado encontrado."
+      },
+      exposicao_critica: {
+        label: "Exposição crítica",
+        level: "critico",
+        desc: "Alto volume de golpes ou risco crítico."
+      }
     };
 
     function getInitials(name) {
@@ -1156,21 +1339,145 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     }
 
-    async function loadUserHistory(userId) {
+    function setStatsLoading() {
+      if (!accountStats) return;
+      accountStats.hidden = false;
+      statsSource.hidden = true;
+      statsSource.textContent = "";
+      statTotalAnalyses.textContent = "...";
+      statTotalHint.textContent = "Carregando...";
+      statExposureBadge.textContent = "Carregando...";
+      statExposureBadge.setAttribute("data-level", "neutro");
+      statExposureDesc.textContent = "Consultando perfil de exposição...";
+      statScamsCount.textContent = "...";
+      statScamsHint.textContent = "Carregando...";
+      statMaxScore.textContent = "...";
+      statMaxScoreHint.textContent = "Carregando...";
+    }
+
+    function renderStats(stats, items = [], statsFailed = false, historyFailed = false) {
+      if (!accountStats) return;
+      const user = getStoredUser();
+
+      if (!user) {
+        accountStats.hidden = true;
+        statsSource.hidden = true;
+        statsSource.textContent = "";
+        return;
+      }
+
+      accountStats.hidden = false;
+      const hasHistory = !historyFailed && Array.isArray(items);
+
+      if (stats && typeof stats.total_analises === "number") {
+        statTotalAnalyses.textContent = String(stats.total_analises);
+        statTotalHint.textContent = "Registradas na sua conta";
+      } else if (statsFailed && hasHistory) {
+        statTotalAnalyses.textContent = String(items.length);
+        statTotalHint.textContent = "Baseado no histórico carregado";
+      } else {
+        statTotalAnalyses.textContent = "—";
+        statTotalHint.textContent = "Registradas na sua conta";
+      }
+
+      if (statsFailed) {
+        statExposureBadge.textContent = "Indisponível";
+        statExposureBadge.setAttribute("data-level", "neutro");
+        statExposureDesc.textContent = "Não foi possível consultar agora.";
+      } else if (stats?.perfil_exposicao) {
+        const meta = EXPOSURE_META[stats.perfil_exposicao] || {
+          label: String(stats.perfil_exposicao),
+          level: "neutro",
+          desc: "Perfil de exposição calculado."
+        };
+        statExposureBadge.textContent = meta.label;
+        statExposureBadge.setAttribute("data-level", meta.level);
+        statExposureDesc.textContent = meta.desc;
+      } else {
+        const fallbackMeta = EXPOSURE_META.sem_historico;
+        statExposureBadge.textContent = fallbackMeta.label;
+        statExposureBadge.setAttribute("data-level", fallbackMeta.level);
+        statExposureDesc.textContent = fallbackMeta.desc;
+      }
+
+      if (stats?.origem_consulta) {
+        statsSource.textContent = `Consulta: ${stats.origem_consulta}`;
+        statsSource.hidden = false;
+      } else {
+        statsSource.textContent = "";
+        statsSource.hidden = true;
+      }
+
+      if (!hasHistory) {
+        statScamsCount.textContent = "—";
+        statScamsHint.textContent = "Histórico indisponível";
+        statMaxScore.textContent = "—";
+        statMaxScoreHint.textContent = "Histórico indisponível";
+        return;
+      }
+
+      const scamsCount = items.filter((item) => item.label === "golpe").length;
+      statScamsCount.textContent = String(scamsCount);
+      if (stats && typeof stats.total_analises === "number" && stats.total_analises > items.length) {
+        statScamsHint.textContent = `Nas últimas ${items.length} análises`;
+      } else {
+        statScamsHint.textContent = "Classificados como golpe";
+      }
+
+      if (!items.length) {
+        statMaxScore.textContent = "—";
+        statMaxScoreHint.textContent = "Sem registros";
+      } else {
+        let maxItem = items[0];
+        let maxScoreVal = Number(items[0]?.score ?? 0);
+        for (const item of items) {
+          const val = Number(item?.score ?? 0);
+          if (val > maxScoreVal) {
+            maxScoreVal = val;
+            maxItem = item;
+          }
+        }
+        statMaxScore.textContent = `${maxScoreVal}/100`;
+        const levelLabel = RISK_TEXT[maxItem?.risk_level] || maxItem?.risk_level || "—";
+        statMaxScoreHint.textContent = `Nível ${levelLabel}`;
+      }
+    }
+
+    async function loadUserAccountData(userId) {
+      setStatsLoading();
       historyCount.textContent = "Carregando histórico...";
-      const res = await apiFetch(`/usuarios/${encodeURIComponent(userId)}/analises?limite=50`);
-      if (res.status === 404) {
+
+      const [statsRes, historyRes] = await Promise.all([
+        apiFetch(`/usuarios/${encodeURIComponent(userId)}/estatisticas`),
+        apiFetch(`/usuarios/${encodeURIComponent(userId)}/analises?limite=50`)
+      ]);
+
+      const activeUser = getStoredUser();
+      if (!activeUser || String(activeUser.id) !== String(userId)) {
+        return;
+      }
+
+      if (statsRes.status === 404 || historyRes.status === 404) {
         clearStoredUser();
         renderProfile();
+        renderStats(null, []);
         renderHistory([]);
         return;
       }
-      if (!res.ok || !Array.isArray(res.data)) {
+
+      const statsOk = statsRes.ok && statsRes.data && typeof statsRes.data === "object";
+      const historyOk = historyRes.ok && Array.isArray(historyRes.data);
+      const historyItems = historyOk ? historyRes.data : [];
+
+      renderStats(statsOk ? statsRes.data : null, historyItems, !statsOk, !historyOk);
+
+      if (!historyOk) {
         renderHistory([]);
         historyCount.textContent = "Não foi possível carregar o histórico agora";
         return;
       }
-      renderHistory(res.data);
+
+      renderHistory(historyItems);
     }
 
     [nomeInput, emailInput].forEach((input) => {
@@ -1211,7 +1518,7 @@ document.addEventListener("DOMContentLoaded", () => {
         setStoredUser({ id: res.data.id, nome: res.data.nome, email: res.data.email });
         profileForm.reset();
         renderProfile();
-        await loadUserHistory(res.data.id);
+        await loadUserAccountData(res.data.id);
         return;
       }
 
@@ -1256,7 +1563,7 @@ document.addEventListener("DOMContentLoaded", () => {
           setStoredUser({ id: res.data.id, nome: res.data.nome, email: res.data.email });
           profileForm.reset();
           renderProfile();
-          await loadUserHistory(res.data.id);
+          await loadUserAccountData(res.data.id);
           return;
         }
 
@@ -1279,14 +1586,16 @@ document.addEventListener("DOMContentLoaded", () => {
     logoutBtn.addEventListener("click", () => {
       clearStoredUser();
       renderProfile();
+      renderStats(null, []);
       renderHistory([]);
     });
 
     renderProfile();
     const currentUser = getStoredUser();
     if (currentUser) {
-      loadUserHistory(currentUser.id);
+      loadUserAccountData(currentUser.id);
     } else {
+      renderStats(null, []);
       renderHistory([]);
     }
   }
